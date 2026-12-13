@@ -1,4 +1,5 @@
 import express, { type Express } from "express";
+import { makeBookTickets } from "../app/book-tickets";
 import { makeCreateEvent } from "../app/create-event";
 import { makeDeleteEvent } from "../app/delete-event";
 import { makeListUpcomingEvents } from "../app/list-upcoming-events";
@@ -7,6 +8,7 @@ import type { Clock } from "../app/ports";
 import { makeSearchEvents } from "../app/search-events";
 import { makeRegisterUser } from "../app/register-user";
 import { makeUpdateEvent } from "../app/update-event";
+import { prismaBookingRepository } from "../infra/booking-repository";
 import { systemClock } from "../infra/clock";
 import { prismaEventRepository } from "../infra/event-repository";
 import { bcryptPasswordHasher } from "../infra/password";
@@ -39,9 +41,10 @@ export function createApp(deps: { clock?: Clock } = {}): Express {
   const deleteEvent = makeDeleteEvent({ events: prismaEventRepository });
   const listUpcomingEvents = makeListUpcomingEvents({ events: prismaEventRepository, clock });
   const searchEvents = makeSearchEvents({ events: prismaEventRepository });
+  const bookTickets = makeBookTickets({ bookings: prismaBookingRepository, clock });
   app.use(
     "/api/events",
-    eventsRouter({ requireAuth, createEvent, updateEvent, deleteEvent, listUpcomingEvents, searchEvents }),
+    eventsRouter({ requireAuth, createEvent, updateEvent, deleteEvent, listUpcomingEvents, searchEvents, bookTickets }),
   );
 
   app.use(errorHandler);

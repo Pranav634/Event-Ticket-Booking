@@ -46,7 +46,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 - [x] 20. deletes an event as admin and returns 404 for a missing id
 
 ### Phase 3 — Bookings
-- [ ] 21. books N tickets and decrements seats by exactly N `[!]`
+- [x] 21. books N tickets and decrements seats by exactly N `[!]`
 - [ ] 22. stores user, event, tickets, total price, timestamp and CONFIRMED status `[!]`
 - [ ] 23. computes total as price at booking time x tickets `[!]`
 - [ ] 24. rejects 0, negative, or fractional ticket counts, leaving seats unchanged `[!]`
@@ -162,6 +162,12 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 - **Phase 2 complete.** Error taxonomy additions: `EventNotFound` (404).
   Search filters: name, venue, category, date range, price range, all AND.
   DELETE route added. 24 tests across 10 files, all green.
+- Behaviour 21 — `POST /api/events/:id/book` behind `requireAuth`. `BookTickets`
+  use-case, `BookingRepository.book` with guarded `updateMany` inside a Prisma
+  transaction. Seats decrement by `tickets`; `WHERE seatsAvailable >= tickets` is
+  the concurrency guard. `totalMinor = priceMinor * tickets` snapshotted in the tx.
+  `seedUser` helper added for FK-safe booking tests. `InsufficientSeats` error
+  added (422). 25 tests across 11 files, all green.
 - Behaviour 13 — public `GET /api/events/search?name=`, `SearchEvents` use-case,
   `EventSearch` criteria (only `name` so far; 14–17 add fields), Prisma
   `contains` + `mode: "insensitive"`. No time filter and no ordering yet — see
@@ -173,8 +179,8 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Phase 3 — Bookings, starting with behaviour 21: books N tickets and decrements
-seats by exactly N.
+Phase 3 — Bookings, behaviour 22: stores user, event, tickets, total price,
+timestamp and CONFIRMED status.
 
 ## Open Questions
 

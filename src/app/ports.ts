@@ -80,6 +80,26 @@ export interface EventRepository {
   search(criteria: EventSearch): Promise<SavedEvent[]>;
 }
 
+export interface SavedBooking {
+  readonly id: string;
+  readonly userId: string;
+  readonly eventId: string;
+  readonly tickets: number;
+  readonly totalMinor: number;
+  readonly status: "CONFIRMED" | "CANCELLED";
+  readonly bookedAt: Date;
+  readonly cancelledAt: Date | null;
+}
+
+export interface BookingRepository {
+  book(params: {
+    userId: string;
+    eventId: string;
+    tickets: number;
+    bookedAt: Date;
+  }): Promise<SavedBooking>;
+}
+
 export interface Clock {
   now(): Date;
 }
