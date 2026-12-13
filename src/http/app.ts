@@ -1,3 +1,4 @@
+import cors from "cors";
 import express, { type Express } from "express";
 import { makeAddSeats } from "../app/add-seats";
 import { makeBookTickets } from "../app/book-tickets";
@@ -26,6 +27,7 @@ import { eventsRouter } from "./routes/events";
 export function createApp(deps: { clock?: Clock } = {}): Express {
   const clock = deps.clock ?? systemClock;
   const app = express();
+  app.use(cors());
   app.use(express.json({ limit: "10kb" }));
 
   const registerUser = makeRegisterUser({

@@ -6,7 +6,7 @@ to resume with no other explanation.
 
 ## Current Phase
 
-Phase 3 — Bookings complete (33/33); Phase 2 Events complete; Phase 1 Auth complete
+Phase 5 — Frontend complete; Phase 3 Bookings complete (33/33); Phase 2 Events complete; Phase 1 Auth complete
 
 Phases: 0 Setup · 1 Auth · 2 Events · 3 Bookings · 4 Test report · 5 Frontend ·
 6 README + screenshots + prompts · 7 Submit
@@ -63,19 +63,19 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ### Phase 5 — Frontend (single pass, not TDD — see project-overview.md "Out of Scope")
-- [ ] Auth pages (register, login) + AuthContext + api.ts wrapper
-- [ ] Events dashboard with search bar and filters
-- [ ] Book modal with QuantityStepper; button disabled when sold out or started
-- [ ] My Bookings page with Cancel + confirm modal
-- [ ] Admin panel: create, update, delete, add seats
+- [x] Auth pages (register, login) + AuthContext + api.ts wrapper
+- [x] Events dashboard with search bar and filters
+- [x] Book modal with QuantityStepper; button disabled when sold out or started
+- [x] My Bookings page with Cancel + confirm modal
+- [x] Admin panel: create, update, delete, add seats
 
 ### Phase 6 — Deliverables
-- [ ] `TEST_REPORT.md` from `npx vitest run --coverage --reporter=verbose`
-- [ ] Screenshots in `docs/screenshots/`, embedded in the README
-- [ ] README: overview, setup for backend and frontend, screenshots, test report link
-- [ ] README: "My AI Usage" — tools, workflow, two places AI was wrong, reflection
-- [ ] `prompts/` with raw unedited Claude Code `.jsonl` + planning-chat share link
-- [ ] **Secrets swept out of `prompts/`** — grep for `postgres://`, `npg_`, `JWT_SECRET`
+- [x] `TEST_REPORT.md` from `npx vitest run --coverage --reporter=verbose`
+- [ ] Screenshots in `docs/screenshots/`, embedded in the README *(user to add)*
+- [x] README: overview, setup for backend and frontend, screenshots, test report link
+- [x] README: "My AI Usage" — tools, workflow, two places AI was wrong, reflection
+- [x] `prompts/` with raw unedited Claude Code `.jsonl` + planning-chat share link
+- [x] **Secrets swept out of `prompts/`** — grep for `postgres://`, `npg_`, `JWT_SECRET`
 
 ## Completed
 
@@ -210,7 +210,10 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Phase 4 — Test report, then Phase 5 — Frontend.
+Phase 7 — Submit. Remaining manual steps:
+- Add screenshots to `docs/screenshots/` and verify README embeds render.
+- Paste the Claude web planning-session share link into `prompts/README.md`.
+- Final push.
 
 ## Open Questions
 
