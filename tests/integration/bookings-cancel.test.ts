@@ -35,4 +35,29 @@ describe("POST /api/bookings/:id/cancel", () => {
     const updated = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
     expect(updated.seatsAvailable).toBe(20);
   });
+
+  it("rejects a cancellation by anyone other than the owner", async () => {
+    const app = createApp({ clock: { now: () => new Date("2025-01-01T00:00:00.000Z") } });
+    const event = await seedEvent({ seatsAvailable: 20 });
+    const owner = await seedUser();
+    const stranger = await seedUser();
+
+    const bookRes = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", owner.token)
+      .send({ tickets: 2 });
+
+    const response = await request(app)
+      .post(`/api/bookings/${bookRes.body.id}/cancel`)
+      .set("Authorization", stranger.token);
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe("FORBIDDEN");
+
+    const unchanged = await prisma.booking.findUniqueOrThrow({ where: { id: bookRes.body.id } });
+    expect(unchanged.status).toBe("CONFIRMED");
+
+    const seats = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+    expect(seats.seatsAvailable).toBe(18);
+  });
 });
