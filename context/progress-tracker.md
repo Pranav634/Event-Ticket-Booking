@@ -6,7 +6,7 @@ to resume with no other explanation.
 
 ## Current Phase
 
-Phase 2 — Events (behaviour 1 of 13 done; Phase 1 Auth complete)
+Phase 2 — Events (behaviour 2 of 13 done; Phase 1 Auth complete)
 
 Phases: 0 Setup · 1 Auth · 2 Events · 3 Bookings · 4 Test report · 5 Frontend ·
 6 README + screenshots + prompts · 7 Submit
@@ -32,7 +32,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 
 ### Phase 2 — Events
 - [x] 8. creates an event with a unique code and returns it `[!]`
-- [ ] 9. rejects a second event with an existing code (409, from the DB constraint) `[!]`
+- [x] 9. rejects a second event with an existing code (409, from the DB constraint) `[!]`
 - [ ] 10. rejects an update that would collide with another event's code
 - [ ] 11. rejects an event with a non-positive price or negative seats
 - [ ] 12. lists only upcoming events, soonest first `[!]`
@@ -126,6 +126,9 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
   rules are behaviour 11). Types `NewEvent` / `SavedEvent` (not `Event`: clashes
   with the Node global). `CATEGORIES` lives in `src/domain/event.ts`.
   Test helper `tests/helpers/tokens.ts` → `bearer("ADMIN" | "USER")`.
+- Behaviour 9 — `prismaEventRepository.create` maps a unique violation to
+  `DuplicateEventCode` (409). The `P2002` check now lives once, in
+  `src/infra/prisma-errors.ts` → `isUniqueViolation(error)`, used by both repos.
 
 ## In Progress
 
@@ -133,9 +136,10 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Behaviour 9: `/tdd rejects a second event with an existing code (409, from the DB
-constraint)` — catch `P2002` in `prismaEventRepository.create`, throw
-`DuplicateEventCode` (409 `DUPLICATE_EVENT_CODE`). Assert only one row stored.
+Behaviour 10: `/tdd rejects an update that would collide with another event's code`
+— first needs `PUT /api/events/:id` (admin). The update itself is behaviour 18, so
+this test exercises the collision only: create two events, PUT the second with the
+first's code, expect 409 and the second unchanged. Reuse `isUniqueViolation`.
 
 ## Open Questions
 
