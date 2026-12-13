@@ -113,6 +113,11 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
   Zod-checked inside the try, so a bad payload is also 401); `requireAuth` sets
   `req.auth` (declared via global `Express.Request` merging); `requireAdmin`
   throws `Forbidden` (403 `FORBIDDEN`) unless `req.auth.role === "ADMIN"`.
+- Smoke test `tests/integration/app-boot.test.ts` imports `src/http/app.ts` in a
+  child `node --import tsx` process. Vitest's interop had hidden a crash under
+  plain Node ESM: named imports from CommonJS `jsonwebtoken`. Fixed with the
+  default import (`jwt.sign` / `jwt.verify`). Any new CommonJS dependency must
+  use its default import too; this test catches it if not.
 - **Phase 1 complete.** Errors in the taxonomy so far: `ValidationFailed`,
   `Unauthenticated`, `Forbidden`, `EmailAlreadyRegistered`.
 
