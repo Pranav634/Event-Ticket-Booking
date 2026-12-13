@@ -11,9 +11,9 @@ const eventDetailsBody = z.object({
   venue: z.string().min(1),
   category: z.enum(CATEGORIES),
   startsAt: z.iso.datetime().pipe(z.coerce.date()),
-  priceMinor: z.number().int(),
+  priceMinor: z.number().int().positive(),
 });
-const createEventBody = eventDetailsBody.extend({ seatsAvailable: z.number().int() });
+const createEventBody = eventDetailsBody.extend({ seatsAvailable: z.number().int().nonnegative() });
 
 export function eventsRouter(deps: {
   requireAuth: RequestHandler;
