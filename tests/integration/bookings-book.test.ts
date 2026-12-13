@@ -108,6 +108,23 @@ describe("POST /api/events/:id/book", () => {
     expect(unchanged.seatsAvailable).toBe(5);
   });
 
+  it("rejects a booking for an event that has already started", async () => {
+    const app = createApp({ clock: { now: () => new Date("2030-07-01T00:00:00.000Z") } });
+    const event = await seedEvent({ startsAt: new Date("2030-06-01T14:00:00.000Z"), seatsAvailable: 10 });
+    const user = await seedUser();
+
+    const response = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", user.token)
+      .send({ tickets: 1 });
+
+    expect(response.status).toBe(422);
+    expect(response.body.error.code).toBe("EVENT_ALREADY_STARTED");
+
+    const unchanged = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+    expect(unchanged.seatsAvailable).toBe(10);
+  });
+
   it("books N tickets and decrements seats by exactly N", async () => {
     const app = createApp({ clock: { now: () => new Date("2025-01-01T00:00:00.000Z") } });
     const event = await seedEvent({ seatsAvailable: 50, priceMinor: 200000 });
