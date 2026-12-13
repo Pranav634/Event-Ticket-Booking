@@ -99,6 +99,7 @@ export interface BookingRepository {
     bookedAt: Date;
     now: Date;
   }): Promise<SavedBooking>;
+  listByUser(userId: string): Promise<SavedBooking[]>;
 }
 
 export interface Clock {
