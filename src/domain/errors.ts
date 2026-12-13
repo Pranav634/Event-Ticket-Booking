@@ -39,6 +39,15 @@ export class DuplicateEventCode extends AppError {
   }
 }
 
+export class EventNotFound extends AppError {
+  readonly code = "EVENT_NOT_FOUND";
+  readonly status = 404;
+
+  constructor() {
+    super("The event does not exist");
+  }
+}
+
 export class EmailAlreadyRegistered extends AppError {
   readonly code = "EMAIL_ALREADY_REGISTERED";
   readonly status = 409;
