@@ -74,3 +74,21 @@ export class EventAlreadyStarted extends AppError {
     super("The event has already started");
   }
 }
+
+export class BookingNotFound extends AppError {
+  readonly code = "NOT_FOUND";
+  readonly status = 404;
+
+  constructor() {
+    super("The booking does not exist");
+  }
+}
+
+export class BookingAlreadyCancelled extends AppError {
+  readonly code = "BOOKING_ALREADY_CANCELLED";
+  readonly status = 409;
+
+  constructor() {
+    super("The booking is already cancelled");
+  }
+}
