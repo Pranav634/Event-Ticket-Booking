@@ -7,3 +7,6 @@ coverage/
 .neon
 .env.local
 src/infra/generated/
+
+# Claude session logs (contain account UUIDs)
+prompts/*.jsonl
