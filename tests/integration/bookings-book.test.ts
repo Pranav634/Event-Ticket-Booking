@@ -4,7 +4,7 @@ import { createApp } from "../../src/http/app";
 import { prisma } from "../../src/infra/prisma";
 import { truncateAll } from "../helpers/db";
 import { seedEvent } from "../helpers/events";
-import { bearer } from "../helpers/tokens";
+import { seedUser } from "../helpers/users";
 
 describe("POST /api/events/:id/book", () => {
   beforeEach(truncateAll);
@@ -13,10 +13,11 @@ describe("POST /api/events/:id/book", () => {
   it("books N tickets and decrements seats by exactly N", async () => {
     const app = createApp({ clock: { now: () => new Date("2025-01-01T00:00:00.000Z") } });
     const event = await seedEvent({ seatsAvailable: 50, priceMinor: 200000 });
+    const user = await seedUser();
 
     const response = await request(app)
       .post(`/api/events/${event.id}/book`)
-      .set("Authorization", bearer("USER"))
+      .set("Authorization", user.token)
       .send({ tickets: 3 });
 
     expect(response.status).toBe(201);

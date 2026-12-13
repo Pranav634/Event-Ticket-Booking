@@ -56,3 +56,12 @@ export class EmailAlreadyRegistered extends AppError {
     super("An account with this email already exists");
   }
 }
+
+export class InsufficientSeats extends AppError {
+  readonly code = "INSUFFICIENT_SEATS";
+  readonly status = 422;
+
+  constructor() {
+    super("Not enough seats available");
+  }
+}
