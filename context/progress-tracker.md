@@ -1,0 +1,148 @@
+# Progress Tracker
+
+Update this file after every completed TDD cycle. It is the recovery file: if the
+session is cleared or compacted, this plus the other context files must be enough
+to resume with no other explanation.
+
+## Current Phase
+
+Phase 0 — Setup (scaffold done, schema migrated; first commit + push pending)
+
+Phases: 0 Setup · 1 Auth · 2 Events · 3 Bookings · 4 Test report · 5 Frontend ·
+6 README + screenshots + prompts · 7 Submit
+
+## Current Goal
+
+Scaffold the project, migrate the schema, and get `npm test` running with zero tests.
+
+## Behaviour Queue
+
+Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` and
+`feat:` commits are pushed. `[!]` marks a behaviour that must never be cut.
+
+### Phase 1 — Auth
+- [ ] 1. hashes the password on registration and never returns it `[!]`
+- [ ] 2. rejects registration with a duplicate email
+- [ ] 3. rejects registration with an invalid email or a password under 8 chars
+- [ ] 4. returns a JWT on correct credentials `[!]`
+- [ ] 5. rejects login with a wrong password `[!]`
+- [ ] 6. rejects a protected request with a missing or invalid token `[!]`
+- [ ] 7. rejects a non-admin from an admin-only route `[!]`
+
+### Phase 2 — Events
+- [ ] 8. creates an event with a unique code and returns it `[!]`
+- [ ] 9. rejects a second event with an existing code (409, from the DB constraint) `[!]`
+- [ ] 10. rejects an update that would collide with another event's code
+- [ ] 11. rejects an event with a non-positive price or negative seats
+- [ ] 12. lists only upcoming events, soonest first `[!]`
+- [ ] 13. searches by partial name, case-insensitively `[!]`
+- [ ] 14. searches by venue and by category
+- [ ] 15. filters by date range (inclusive bounds)
+- [ ] 16. filters by min and max price
+- [ ] 17. combines filters with AND semantics
+- [ ] 18. updates an event's details as admin `[!]`
+- [ ] 19. rejects an update or delete from a non-admin `[!]`
+- [ ] 20. deletes an event as admin and returns 404 for a missing id
+
+### Phase 3 — Bookings
+- [ ] 21. books N tickets and decrements seats by exactly N `[!]`
+- [ ] 22. stores user, event, tickets, total price, timestamp and CONFIRMED status `[!]`
+- [ ] 23. computes total as price at booking time x tickets `[!]`
+- [ ] 24. rejects 0, negative, or fractional ticket counts, leaving seats unchanged `[!]`
+- [ ] 25. rejects more tickets than seats available, leaving seats unchanged `[!]`
+- [ ] 26. rejects a booking for an event that has already started (fixed clock) `[!]`
+- [ ] 27. never oversells when 20 bookings race for 10 seats `[!]`
+- [ ] 28. lists only the logged-in user's bookings `[!]`
+- [ ] 29. cancels a booking, marks it CANCELLED and returns the tickets `[!]`
+- [ ] 30. rejects a cancellation by anyone other than the owner (403) `[!]`
+- [ ] 31. rejects cancelling the same booking twice (409) `[!]`
+- [ ] 32. rejects cancelling after the event has started (fixed clock) `[!]`
+- [ ] 33. adds seats as admin and rejects it for a non-admin `[!]`
+
+If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
+
+### Phase 5 — Frontend (single pass, not TDD — see project-overview.md "Out of Scope")
+- [ ] Auth pages (register, login) + AuthContext + api.ts wrapper
+- [ ] Events dashboard with search bar and filters
+- [ ] Book modal with QuantityStepper; button disabled when sold out or started
+- [ ] My Bookings page with Cancel + confirm modal
+- [ ] Admin panel: create, update, delete, add seats
+
+### Phase 6 — Deliverables
+- [ ] `TEST_REPORT.md` from `npx vitest run --coverage --reporter=verbose`
+- [ ] Screenshots in `docs/screenshots/`, embedded in the README
+- [ ] README: overview, setup for backend and frontend, screenshots, test report link
+- [ ] README: "My AI Usage" — tools, workflow, two places AI was wrong, reflection
+- [ ] `prompts/` with raw unedited Claude Code `.jsonl` + planning-chat share link
+- [ ] **Secrets swept out of `prompts/`** — grep for `postgres://`, `npg_`, `JWT_SECRET`
+
+## Completed
+
+- None yet.
+
+## In Progress
+
+- Phase 0, done so far:
+  - `core.hooksPath` → `.githooks`; hook verified to reject a missing trailer and
+    a non-blank line 2, and to accept the required format.
+  - `tsconfig.json` (strict, `noUncheckedIndexedAccess`), `"type": "module"`.
+  - `prisma/schema.prisma` + `prisma.config.ts`; client generated to
+    `src/infra/generated/prisma` (git-ignored, regenerated on `postinstall`).
+  - Migration `20261213134231_init` with three CHECK constraints, applied to the
+    Neon `test` and `production` branches.
+  - `vitest.config.ts` loads `.env.test` directly; `npm test` green with 0 tests,
+    `npx tsc` clean.
+
+## Next Up
+
+Phase 0: first commit (`chore:`, with trailer; stage `.githooks/commit-msg` with
+`git add --chmod=+x`) and push to the public GitHub repo. Then Phase 1, behaviour 1:
+`/tdd hashes the password on registration and never returns it`.
+
+## Open Questions
+
+- Deleting an event that has bookings: the FK is `ON DELETE RESTRICT`, so such a
+  delete fails in the database. Should it be rejected with a domain error (409),
+  cascade the bookings, or be soft-deleted? Decide before behaviour 20.
+
+## Architecture Decisions
+
+- **Postgres on Neon over local Docker** — the brief forbids an in-memory database,
+  and a hosted branch gives an isolated test database with no local setup cost.
+- **Express over NestJS** — NestJS boilerplate would bury the domain logic the
+  reviewer is grading. Four plain layers keep the business rules findable.
+- **Prices as integer minor units** — floats cannot represent currency exactly, and
+  the brief requires total price to be price-at-booking x tickets. Integers make
+  that arithmetic exact and the test unambiguous.
+- **`Booking.totalMinor` snapshotted at booking time** — the brief says "ticket
+  price at the time of booking", so a later price change must not rewrite history.
+- **Single guarded UPDATE for seat decrement** — a read-then-write would oversell
+  under concurrency. The `WHERE seatsAvailable >= :tickets` predicate is the
+  concurrency control, backed by a `CHECK (seatsAvailable >= 0)` constraint.
+- **Injected `Clock`** — "no past events" and "cannot cancel after start" are
+  time-dependent rules; an injected clock makes them deterministic with no sleeps.
+- **Uniqueness via DB constraint, not a pre-flight read** — a `findFirst` check
+  races against a concurrent insert. The unique index is the only safe enforcement.
+- **No TDD on the frontend** — the brief asks for Red-Green-Refactor "especially for
+  the backend logic". With a same-day deadline the TDD budget goes where it is
+  graded. Stated openly in the README rather than left implicit.
+
+- **Prisma 7 with `@prisma/adapter-pg` + `pg`** — Prisma 7 requires a driver
+  adapter. The standard TCP driver gives plain interactive transactions for the
+  guarded UPDATE and the 20-way concurrency test.
+- **Pooled URL for the app, direct URL for migrations** — the app uses
+  `DATABASE_URL` (Neon pooler); `prisma.config.ts` migrates over `DIRECT_URL`,
+  because PgBouncer transaction pooling breaks Prisma Migrate's advisory lock.
+- **Three CHECK constraints, not one** — `seatsAvailable >= 0`, `tickets >= 1`,
+  `priceMinor > 0` back the invariants at the database level (see architecture.md).
+- **`bookedAt` / `cancelledAt` have no DB default** — they come from the injected
+  `Clock`, so the time-dependent rules stay deterministic.
+- **Tests read `.env.test` inside `vitest.config.ts`** — not via an npm-script
+  wrapper, so no way of launching Vitest can reach the production branch.
+
+## Session Notes
+
+- Deadline: submit by 21:30 IST today. Push after every cycle so the repo is always
+  submittable; never let submission depend on finishing the next thing.
+- Backend TDD is the graded artifact. Frontend is one pass. Deploy is optional and
+  only if everything else is done.

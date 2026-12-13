@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.test
+coverage/
+*.bundle
+.neon
+.env.local
+src/infra/generated/

@@ -1,0 +1,11 @@
+#!/usr/bin/env sh
+# Refuses any commit missing the AI co-author trailer required by the assessment.
+if ! grep -qi '^Co-authored-by: .*<.*>' "$1"; then
+  echo "✗ Commit rejected: missing 'Co-authored-by:' trailer (required by the assessment)."
+  echo "  Add a blank line, then:  Co-authored-by: Claude <AI@users.noreply.github.com>"
+  exit 1
+fi
+if [ "$(sed -n '2p' "$1")" != "" ]; then
+  echo "✗ Commit rejected: line 2 must be blank (summary, blank line, then body)."
+  exit 1
+fi
