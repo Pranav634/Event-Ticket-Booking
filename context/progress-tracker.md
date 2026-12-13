@@ -183,8 +183,10 @@ if the event references its creator — check the schema first).
 
 - Deadline: submit by 21:30 IST today. Push after every cycle so the repo is always
   submittable; never let submission depend on finishing the next thing.
-- Vitest once failed to load the suite with `TypeError: Cannot read properties of
-  undefined (reading 'config')` at the first `describe`, with no test run. Deleting
-  the untracked `.vitest/` folder cleared it. If it recurs, delete `.vitest/` first.
+- Vitest twice failed to load every suite with `TypeError: Cannot read properties
+  of undefined (reading 'config')` at the first `describe`. Cause: Vitest 5's
+  on-disk module cache (`node_modules/.vitest-cache`) serving stale modules —
+  proven by `--no-fsModuleCache` loading cleanly. `fsModuleCache: false` is now set
+  in `vitest.config.ts`. (An earlier note blaming `.vitest/` was wrong.)
 - Backend TDD is the graded artifact. Frontend is one pass. Deploy is optional and
   only if everything else is done.
