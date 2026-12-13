@@ -60,4 +60,29 @@ describe("POST /api/bookings/:id/cancel", () => {
     const seats = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
     expect(seats.seatsAvailable).toBe(18);
   });
+
+  it("rejects cancelling the same booking twice", async () => {
+    const app = createApp({ clock: { now: () => new Date("2025-01-01T00:00:00.000Z") } });
+    const event = await seedEvent({ seatsAvailable: 10 });
+    const user = await seedUser();
+
+    const bookRes = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", user.token)
+      .send({ tickets: 2 });
+
+    await request(app)
+      .post(`/api/bookings/${bookRes.body.id}/cancel`)
+      .set("Authorization", user.token);
+
+    const response = await request(app)
+      .post(`/api/bookings/${bookRes.body.id}/cancel`)
+      .set("Authorization", user.token);
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe("BOOKING_ALREADY_CANCELLED");
+
+    const seats = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+    expect(seats.seatsAvailable).toBe(10);
+  });
 });
