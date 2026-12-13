@@ -58,6 +58,11 @@ export interface SavedEvent extends NewEvent {
   readonly id: string;
 }
 
+// Everything an admin may edit. seatsAvailable is excluded: it only ever changes
+// through a guarded UPDATE, or a plain write could undo a concurrent booking.
+export type EventDetails = Omit<NewEvent, "seatsAvailable">;
+
 export interface EventRepository {
   create(event: NewEvent): Promise<SavedEvent>;
+  update(id: string, details: EventDetails): Promise<SavedEvent>;
 }

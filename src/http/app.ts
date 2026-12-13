@@ -2,6 +2,7 @@ import express, { type Express } from "express";
 import { makeCreateEvent } from "../app/create-event";
 import { makeLogIn } from "../app/log-in";
 import { makeRegisterUser } from "../app/register-user";
+import { makeUpdateEvent } from "../app/update-event";
 import { prismaEventRepository } from "../infra/event-repository";
 import { bcryptPasswordHasher } from "../infra/password";
 import { jwtTokenIssuer, jwtTokenVerifier } from "../infra/tokens";
@@ -28,7 +29,8 @@ export function createApp(): Express {
 
   const requireAuth = makeRequireAuth(jwtTokenVerifier);
   const createEvent = makeCreateEvent({ events: prismaEventRepository });
-  app.use("/api/events", eventsRouter({ requireAuth, createEvent }));
+  const updateEvent = makeUpdateEvent({ events: prismaEventRepository });
+  app.use("/api/events", eventsRouter({ requireAuth, createEvent, updateEvent }));
 
   app.use(errorHandler);
 

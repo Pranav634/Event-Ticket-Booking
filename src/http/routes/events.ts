@@ -1,22 +1,24 @@
 import { Router, type RequestHandler } from "express";
 import { z } from "zod";
 import type { CreateEvent } from "../../app/create-event";
+import type { UpdateEvent } from "../../app/update-event";
 import { CATEGORIES } from "../../domain/event";
 import { requireAdmin } from "../middleware/require-admin";
 
-const createEventBody = z.object({
+const eventDetailsBody = z.object({
   code: z.string().min(1),
   name: z.string().min(1),
   venue: z.string().min(1),
   category: z.enum(CATEGORIES),
   startsAt: z.iso.datetime().pipe(z.coerce.date()),
   priceMinor: z.number().int(),
-  seatsAvailable: z.number().int(),
 });
+const createEventBody = eventDetailsBody.extend({ seatsAvailable: z.number().int() });
 
 export function eventsRouter(deps: {
   requireAuth: RequestHandler;
   createEvent: CreateEvent;
+  updateEvent: UpdateEvent;
 }): Router {
   const router = Router();
 
@@ -24,6 +26,12 @@ export function eventsRouter(deps: {
     const event = createEventBody.parse(req.body);
     const created = await deps.createEvent(event);
     res.status(201).json(created);
+  });
+
+  router.put("/:id", deps.requireAuth, requireAdmin, async (req, res) => {
+    const details = eventDetailsBody.parse(req.body);
+    const updated = await deps.updateEvent(req.params.id, details);
+    res.status(200).json(updated);
   });
 
   return router;
