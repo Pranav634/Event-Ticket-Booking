@@ -6,14 +6,14 @@ to resume with no other explanation.
 
 ## Current Phase
 
-Phase 0 — Setup (scaffold done, schema migrated; first commit + push pending)
+Phase 1 — Auth (behaviour 1 of 7 done)
 
 Phases: 0 Setup · 1 Auth · 2 Events · 3 Bookings · 4 Test report · 5 Frontend ·
 6 README + screenshots + prompts · 7 Submit
 
 ## Current Goal
 
-Scaffold the project, migrate the schema, and get `npm test` running with zero tests.
+Registration, login and the auth middleware, one behaviour per `/tdd` cycle.
 
 ## Behaviour Queue
 
@@ -21,7 +21,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 `feat:` commits are pushed. `[!]` marks a behaviour that must never be cut.
 
 ### Phase 1 — Auth
-- [ ] 1. hashes the password on registration and never returns it `[!]`
+- [x] 1. hashes the password on registration and never returns it `[!]`
 - [ ] 2. rejects registration with a duplicate email
 - [ ] 3. rejects registration with an invalid email or a password under 8 chars
 - [ ] 4. returns a JWT on correct credentials `[!]`
@@ -78,26 +78,21 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Completed
 
-- None yet.
+- Phase 0 — Setup: hook active, TS/Prisma/Vitest scaffold, init migration with
+  three CHECK constraints applied to Neon `test` and `production`, pushed.
+- Behaviour 1 — `POST /api/auth/register` returns 201 `{ id, email, role }`;
+  the password is stored as a bcrypt hash (cost 10). The repository's `create`
+  selects only `id, email, role`, so the hash never leaves `src/infra/`.
 
 ## In Progress
 
-- Phase 0, done so far:
-  - `core.hooksPath` → `.githooks`; hook verified to reject a missing trailer and
-    a non-blank line 2, and to accept the required format.
-  - `tsconfig.json` (strict, `noUncheckedIndexedAccess`), `"type": "module"`.
-  - `prisma/schema.prisma` + `prisma.config.ts`; client generated to
-    `src/infra/generated/prisma` (git-ignored, regenerated on `postinstall`).
-  - Migration `20261213134231_init` with three CHECK constraints, applied to the
-    Neon `test` and `production` branches.
-  - `vitest.config.ts` loads `.env.test` directly; `npm test` green with 0 tests,
-    `npx tsc` clean.
+- None.
 
 ## Next Up
 
-Phase 0: first commit (`chore:`, with trailer; stage `.githooks/commit-msg` with
-`git add --chmod=+x`) and push to the public GitHub repo. Then Phase 1, behaviour 1:
-`/tdd hashes the password on registration and never returns it`.
+Behaviour 2: `/tdd rejects registration with a duplicate email` — needs the
+`AppError` taxonomy and the single error mapper (409 `EMAIL_ALREADY_REGISTERED`,
+from the unique index via `P2002`, not a pre-flight read).
 
 ## Open Questions
 
