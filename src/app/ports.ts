@@ -64,6 +64,8 @@ export type EventDetails = Omit<NewEvent, "seatsAvailable">;
 
 export interface EventSearch {
   readonly name?: string;
+  readonly venue?: string;
+  readonly category?: Category;
 }
 
 export interface EventRepository {
