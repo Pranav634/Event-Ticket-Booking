@@ -6,7 +6,7 @@ to resume with no other explanation.
 
 ## Current Phase
 
-Phase 2 — Events (behaviour 0 of 13 done; Phase 1 Auth complete)
+Phase 2 — Events (behaviour 1 of 13 done; Phase 1 Auth complete)
 
 Phases: 0 Setup · 1 Auth · 2 Events · 3 Bookings · 4 Test report · 5 Frontend ·
 6 README + screenshots + prompts · 7 Submit
@@ -31,7 +31,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 - [x] 7. rejects a non-admin from an admin-only route `[!]`
 
 ### Phase 2 — Events
-- [ ] 8. creates an event with a unique code and returns it `[!]`
+- [x] 8. creates an event with a unique code and returns it `[!]`
 - [ ] 9. rejects a second event with an existing code (409, from the DB constraint) `[!]`
 - [ ] 10. rejects an update that would collide with another event's code
 - [ ] 11. rejects an event with a non-positive price or negative seats
@@ -120,6 +120,12 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
   use its default import too; this test catches it if not.
 - **Phase 1 complete.** Errors in the taxonomy so far: `ValidationFailed`,
   `Unauthenticated`, `Forbidden`, `EmailAlreadyRegistered`.
+- Behaviour 8 — `POST /api/events` behind `requireAuth` + `requireAdmin` (both
+  composed in `app.ts`), `CreateEvent` use-case, `prismaEventRepository.create`.
+  Body: `startsAt` must be an ISO datetime; prices/seats `z.number().int()` (sign
+  rules are behaviour 11). Types `NewEvent` / `SavedEvent` (not `Event`: clashes
+  with the Node global). `CATEGORIES` lives in `src/domain/event.ts`.
+  Test helper `tests/helpers/tokens.ts` → `bearer("ADMIN" | "USER")`.
 
 ## In Progress
 
@@ -127,11 +133,9 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Behaviour 8: `/tdd creates an event with a unique code and returns it` — new
-`POST /api/events` mounted behind `makeRequireAuth(jwtTokenVerifier)` +
-`requireAdmin` in `app.ts`. No API creates an admin, so the test issues an ADMIN
-token directly with `jwtTokenIssuer` (the user row may need inserting via Prisma
-if the event references its creator — check the schema first).
+Behaviour 9: `/tdd rejects a second event with an existing code (409, from the DB
+constraint)` — catch `P2002` in `prismaEventRepository.create`, throw
+`DuplicateEventCode` (409 `DUPLICATE_EVENT_CODE`). Assert only one row stored.
 
 ## Open Questions
 
@@ -187,6 +191,9 @@ if the event references its creator — check the schema first).
   of undefined (reading 'config')` at the first `describe`. Cause: Vitest 5's
   on-disk module cache (`node_modules/.vitest-cache`) serving stale modules —
   proven by `--no-fsModuleCache` loading cleanly. `fsModuleCache: false` is now set
-  in `vitest.config.ts`. (An earlier note blaming `.vitest/` was wrong.)
+  in `vitest.config.ts`. (An earlier note blaming `.vitest/` was wrong.) One
+  later run still reported "no tests" with the cache off; its error was not
+  captured and 5 runs straight after were green. If it recurs, capture the full
+  output before re-running.
 - Backend TDD is the graded artifact. Frontend is one pass. Deploy is optional and
   only if everything else is done.
