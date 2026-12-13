@@ -1,0 +1,38 @@
+import request from "supertest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { createApp } from "../../src/http/app";
+import { prisma } from "../../src/infra/prisma";
+import { truncateAll } from "../helpers/db";
+import { seedEvent } from "../helpers/events";
+import { seedUser } from "../helpers/users";
+
+describe("POST /api/bookings/:id/cancel", () => {
+  beforeEach(truncateAll);
+  afterAll(() => prisma.$disconnect());
+
+  it("cancels a booking, marks it CANCELLED and returns the tickets", async () => {
+    const fixedNow = new Date("2025-01-01T00:00:00.000Z");
+    const app = createApp({ clock: { now: () => fixedNow } });
+    const event = await seedEvent({ seatsAvailable: 20 });
+    const user = await seedUser();
+
+    const bookRes = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", user.token)
+      .send({ tickets: 3 });
+
+    const response = await request(app)
+      .post(`/api/bookings/${bookRes.body.id}/cancel`)
+      .set("Authorization", user.token);
+
+    expect(response.status).toBe(200);
+    expect(response.body.status).toBe("CANCELLED");
+    expect(response.body.cancelledAt).toBe(fixedNow.toISOString());
+
+    const stored = await prisma.booking.findUniqueOrThrow({ where: { id: bookRes.body.id } });
+    expect(stored.status).toBe("CANCELLED");
+
+    const updated = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+    expect(updated.seatsAvailable).toBe(20);
+  });
+});
