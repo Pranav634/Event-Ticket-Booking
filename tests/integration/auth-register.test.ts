@@ -24,4 +24,18 @@ describe("POST /api/auth/register", () => {
     expect(stored.passwordHash).not.toBe(credentials.password);
     expect(await compare(credentials.password, stored.passwordHash)).toBe(true);
   });
+
+  it("rejects registration with a duplicate email", async () => {
+    const app = createApp();
+    const credentials = { email: "asha@example.com", password: "correct-horse-42" };
+    await request(app).post("/api/auth/register").send(credentials);
+
+    const response = await request(app)
+      .post("/api/auth/register")
+      .send({ email: credentials.email, password: "another-pass-99" });
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe("EMAIL_ALREADY_REGISTERED");
+    expect(await prisma.user.count({ where: { email: credentials.email } })).toBe(1);
+  });
 });
