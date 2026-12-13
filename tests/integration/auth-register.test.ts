@@ -38,4 +38,19 @@ describe("POST /api/auth/register", () => {
     expect(response.body.error.code).toBe("EMAIL_ALREADY_REGISTERED");
     expect(await prisma.user.count({ where: { email: credentials.email } })).toBe(1);
   });
+
+  it("rejects registration with an invalid email or a password under 8 chars", async () => {
+    const app = createApp();
+    const invalidEmail = { email: "not-an-email", password: "correct-horse-42" };
+    const shortPassword = { email: "asha@example.com", password: "seven77" };
+
+    const emailResponse = await request(app).post("/api/auth/register").send(invalidEmail);
+    const passwordResponse = await request(app).post("/api/auth/register").send(shortPassword);
+
+    expect(emailResponse.status).toBe(400);
+    expect(emailResponse.body.error.code).toBe("VALIDATION_FAILED");
+    expect(passwordResponse.status).toBe(400);
+    expect(passwordResponse.body.error.code).toBe("VALIDATION_FAILED");
+    expect(await prisma.user.count()).toBe(0);
+  });
 });
