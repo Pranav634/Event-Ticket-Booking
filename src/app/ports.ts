@@ -68,6 +68,8 @@ export interface EventSearch {
   readonly category?: Category;
   readonly from?: Date;
   readonly to?: Date;
+  readonly minPrice?: number;
+  readonly maxPrice?: number;
 }
 
 export interface EventRepository {
