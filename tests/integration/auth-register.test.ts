@@ -1,0 +1,27 @@
+import { compare } from "bcryptjs";
+import request from "supertest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { createApp } from "../../src/http/app";
+import { prisma } from "../../src/infra/prisma";
+import { truncateAll } from "../helpers/db";
+
+describe("POST /api/auth/register", () => {
+  beforeEach(truncateAll);
+  afterAll(() => prisma.$disconnect());
+
+  it("hashes the password on registration and never returns it", async () => {
+    const app = createApp();
+    const credentials = { email: "asha@example.com", password: "correct-horse-42" };
+
+    const response = await request(app).post("/api/auth/register").send(credentials);
+
+    expect(response.status).toBe(201);
+    expect(response.body.email).toBe(credentials.email);
+    expect(response.body).not.toHaveProperty("password");
+    expect(response.body).not.toHaveProperty("passwordHash");
+    expect(JSON.stringify(response.body)).not.toContain(credentials.password);
+    const stored = await prisma.user.findUniqueOrThrow({ where: { email: credentials.email } });
+    expect(stored.passwordHash).not.toBe(credentials.password);
+    expect(await compare(credentials.password, stored.passwordHash)).toBe(true);
+  });
+});
