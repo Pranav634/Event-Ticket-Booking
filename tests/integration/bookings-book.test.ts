@@ -4,6 +4,7 @@ import { createApp } from "../../src/http/app";
 import { prisma } from "../../src/infra/prisma";
 import { truncateAll } from "../helpers/db";
 import { seedEvent } from "../helpers/events";
+import { bearer } from "../helpers/tokens";
 import { seedUser } from "../helpers/users";
 
 describe("POST /api/events/:id/book", () => {
@@ -41,6 +42,29 @@ describe("POST /api/events/:id/book", () => {
     expect(stored.status).toBe("CONFIRMED");
     expect(stored.bookedAt.toISOString()).toBe(fixedNow.toISOString());
     expect(stored.cancelledAt).toBeNull();
+  });
+
+  it("computes total as price at booking time x tickets", async () => {
+    const app = createApp({ clock: { now: () => new Date("2025-01-01T00:00:00.000Z") } });
+    const event = await seedEvent({ seatsAvailable: 10, priceMinor: 99900 });
+    const user = await seedUser();
+
+    const response = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", user.token)
+      .send({ tickets: 4 });
+
+    expect(response.status).toBe(201);
+    expect(response.body.totalMinor).toBe(399600);
+
+    // Update event price after booking — the booking's total must not change
+    await request(app)
+      .put(`/api/events/${event.id}`)
+      .set("Authorization", bearer("ADMIN"))
+      .send({ code: event.code, name: event.name, venue: event.venue, category: event.category, startsAt: event.startsAt.toISOString(), priceMinor: 50000 });
+
+    const stored = await prisma.booking.findUniqueOrThrow({ where: { id: response.body.id } });
+    expect(stored.totalMinor).toBe(399600);
   });
 
   it("books N tickets and decrements seats by exactly N", async () => {
