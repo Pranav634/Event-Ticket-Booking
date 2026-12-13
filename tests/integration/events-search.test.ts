@@ -73,4 +73,45 @@ describe("GET /api/events/search", () => {
     expect(response.status).toBe(200);
     expect(codesOf(response.body)).toEqual(["CHEAP", "MID"]);
   });
+
+  it("combines all filters with AND semantics", async () => {
+    const app = createApp();
+    await seedEvent({
+      code: "MATCH",
+      name: "Rock Night",
+      venue: "NSCI Dome, Mumbai",
+      category: "CONCERT",
+      startsAt: new Date("2030-02-01T10:00:00.000Z"),
+      priceMinor: 100000,
+    });
+    await seedEvent({
+      code: "WRONG-NAME",
+      name: "Jazz Evening",
+      venue: "NSCI Dome, Mumbai",
+      category: "CONCERT",
+      startsAt: new Date("2030-02-01T10:00:00.000Z"),
+      priceMinor: 100000,
+    });
+    await seedEvent({
+      code: "WRONG-PRICE",
+      name: "Rock Festival",
+      venue: "NSCI Dome, Mumbai",
+      category: "CONCERT",
+      startsAt: new Date("2030-02-01T10:00:00.000Z"),
+      priceMinor: 500000,
+    });
+
+    const response = await request(app).get("/api/events/search").query({
+      name: "rock",
+      venue: "nsci",
+      category: "CONCERT",
+      from: "2030-01-01T00:00:00.000Z",
+      to: "2030-12-31T23:59:59.000Z",
+      minPrice: "50000",
+      maxPrice: "200000",
+    });
+
+    expect(response.status).toBe(200);
+    expect(codesOf(response.body)).toEqual(["MATCH"]);
+  });
 });
