@@ -1,7 +1,9 @@
 import type { ErrorRequestHandler } from "express";
-import { AppError } from "../domain/errors";
+import { ZodError } from "zod";
+import { AppError, ValidationFailed } from "../domain/errors";
 
-export const errorHandler: ErrorRequestHandler = (error, _req, res, next) => {
+export const errorHandler: ErrorRequestHandler = (thrown, _req, res, next) => {
+  const error = thrown instanceof ZodError ? new ValidationFailed() : thrown;
   if (!(error instanceof AppError)) {
     next(error);
     return;

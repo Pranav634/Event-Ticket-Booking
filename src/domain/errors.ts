@@ -3,6 +3,15 @@ export abstract class AppError extends Error {
   abstract readonly status: number;
 }
 
+export class ValidationFailed extends AppError {
+  readonly code = "VALIDATION_FAILED";
+  readonly status = 400;
+
+  constructor() {
+    super("The request is invalid");
+  }
+}
+
 export class EmailAlreadyRegistered extends AppError {
   readonly code = "EMAIL_ALREADY_REGISTERED";
   readonly status = 409;

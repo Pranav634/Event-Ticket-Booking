@@ -6,7 +6,7 @@ to resume with no other explanation.
 
 ## Current Phase
 
-Phase 1 — Auth (behaviour 2 of 7 done)
+Phase 1 — Auth (behaviour 3 of 7 done)
 
 Phases: 0 Setup · 1 Auth · 2 Events · 3 Bookings · 4 Test report · 5 Frontend ·
 6 README + screenshots + prompts · 7 Submit
@@ -23,7 +23,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 ### Phase 1 — Auth
 - [x] 1. hashes the password on registration and never returns it `[!]`
 - [x] 2. rejects registration with a duplicate email
-- [ ] 3. rejects registration with an invalid email or a password under 8 chars
+- [x] 3. rejects registration with an invalid email or a password under 8 chars
 - [ ] 4. returns a JWT on correct credentials `[!]`
 - [ ] 5. rejects login with a wrong password `[!]`
 - [ ] 6. rejects a protected request with a missing or invalid token `[!]`
@@ -88,6 +88,10 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
   `EmailAlreadyRegistered`. Added `src/domain/errors.ts` (abstract `AppError` +
   that one subclass only) and `src/http/error-handler.ts`, registered last; a
   non-`AppError` falls through to Express's default 500.
+- Behaviour 3 — the register schema is `z.email()` + `z.string().min(8)`. The
+  error handler converts any `ZodError` into `ValidationFailed` (400
+  `VALIDATION_FAILED`), so routers just call `schema.parse` and let it throw.
+  No `details` in the body yet; no test asks for it.
 
 ## In Progress
 
@@ -95,9 +99,10 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Behaviour 3: `/tdd rejects registration with an invalid email or a password under 8 chars`
-— add `ValidationFailed` (400 `VALIDATION_FAILED`) to `src/domain/errors.ts` and
-turn the router's Zod failure into it; today a Zod error falls through as a 500.
+Behaviour 4: `/tdd returns a JWT on correct credentials` — needs `POST /api/auth/login`,
+a `findByEmail` that returns the hash (infra only), bcrypt `compare`, and
+`src/infra/tokens.ts` signing `{ sub, role }` with a 1-hour expiry. Check that
+`JWT_SECRET` is in `.env.test` before starting.
 
 ## Open Questions
 
