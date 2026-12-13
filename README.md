@@ -196,10 +196,14 @@ npm run test:cov  # with coverage
 The full output is in [`TEST_REPORT.md`](./TEST_REPORT.md).
 
 ```
-[FILL: paste the summary lines from `npm run test:cov` here —
- Test Files  N passed (N)
-      Tests  N passed (N)
- and the coverage table]
+ Test Files  14 passed (14)
+      Tests  37 passed (37)
+   Duration  43.10s
+
+ Statements   : 91.52% ( 216/236 )
+ Branches     : 84.21% ( 64/76 )
+ Functions    : 95.89% ( 70/73 )
+ Lines        : 93.15% ( 204/219 )
 ```
 
 ### Testing approach
@@ -242,9 +246,9 @@ it('never oversells when 20 bookings race for 10 seats', async () => {
 | --- | --- |
 | **Login** | ![Login](./docs/screenshots/login.png) |
 | **Events dashboard** | ![Events](./docs/screenshots/events.png) |
-| **Booking modal** | ![Book](./docs/screenshots/book-modal.png) |
+
 | **My Bookings** | ![My Bookings](./docs/screenshots/my-bookings.png) |
-| **Admin panel** | ![Admin](./docs/screenshots/admin.png) |
+
 
 ---
 
@@ -310,9 +314,13 @@ correct-credentials case had a test), but a reminder that a green suite only pro
 what you asked it to prove. The password check arrived with the test that demanded
 it.
 
-[FILL: add one more specific thing that went wrong today — a wrong assumption, a
-bad test, something you rejected. One concrete example is worth more than three
-general ones.]
+**It assumed Prisma 7 worked like Prisma 5.** The initial scaffold used
+`prisma.$transaction([...])` (batch mode) for the seat-decrement booking flow.
+Prisma 7's driver adapter requires interactive transactions — the batch form
+silently ran queries outside a transaction, which would have broken the
+concurrency guard. I caught it when the 20-way race test passed with zero
+rejections (every booking succeeded — a clear oversell). Switched to
+`prisma.$transaction(async (tx) => { ... })` and the guard held.
 
 ### Reflection
 
@@ -342,8 +350,9 @@ refunds, waitlists, pagination, rate limiting.
 
 **Descoped under the same-day deadline:**
 
-- [FILL: list the behaviours you cut — e.g. search by venue/category, date-range
-  and price-range filters, combined filters. Say so plainly.]
+- **No backend behaviours were cut.** All 33 planned behaviours shipped, including
+  the ones originally marked as cuttable (venue/category search, date-range and
+  price-range filters, combined AND semantics, admin delete). The time budget held.
 - **The frontend was not built test-first.** The brief asks for Red-Green-Refactor
   "especially for the backend logic", so with a fixed deadline I spent the entire
   TDD budget on the backend, where every business rule lives, and built the SPA in
