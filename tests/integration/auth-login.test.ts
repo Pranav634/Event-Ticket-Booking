@@ -24,4 +24,23 @@ describe("POST /api/auth/login", () => {
     expect(claims.role).toBe("USER");
     expect(claims.exp! - claims.iat!).toBe(ONE_HOUR_IN_SECONDS);
   });
+
+  it("rejects login with a wrong password or an unregistered email, identically", async () => {
+    const app = createApp();
+    const credentials = { email: "asha@example.com", password: "correct-horse-42" };
+    await request(app).post("/api/auth/register").send(credentials);
+
+    const wrongPassword = await request(app)
+      .post("/api/auth/login")
+      .send({ email: credentials.email, password: "wrong-horse-42" });
+    const unregisteredEmail = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "nobody@example.com", password: credentials.password });
+
+    expect(wrongPassword.status).toBe(401);
+    expect(wrongPassword.body.error.code).toBe("UNAUTHENTICATED");
+    expect(wrongPassword.body).not.toHaveProperty("token");
+    expect(unregisteredEmail.status).toBe(401);
+    expect(unregisteredEmail.body).toEqual(wrongPassword.body);
+  });
 });
