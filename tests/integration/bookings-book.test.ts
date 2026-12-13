@@ -125,6 +125,33 @@ describe("POST /api/events/:id/book", () => {
     expect(unchanged.seatsAvailable).toBe(10);
   });
 
+  it("never oversells when 20 bookings race for 10 seats", async () => {
+    const app = createApp({ clock: { now: () => new Date("2025-01-01T00:00:00.000Z") } });
+    const event = await seedEvent({ seatsAvailable: 10 });
+    const users = await Promise.all(Array.from({ length: 20 }, () => seedUser()));
+
+    const responses = await Promise.all(
+      users.map((user) =>
+        request(app)
+          .post(`/api/events/${event.id}/book`)
+          .set("Authorization", user.token)
+          .send({ tickets: 1 }),
+      ),
+    );
+
+    const booked = responses.filter((r) => r.status === 201);
+    const rejected = responses.filter((r) => r.status === 422);
+
+    expect(booked).toHaveLength(10);
+    expect(rejected).toHaveLength(10);
+    for (const r of rejected) {
+      expect(r.body.error.code).toBe("INSUFFICIENT_SEATS");
+    }
+
+    const final = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+    expect(final.seatsAvailable).toBe(0);
+  });
+
   it("books N tickets and decrements seats by exactly N", async () => {
     const app = createApp({ clock: { now: () => new Date("2025-01-01T00:00:00.000Z") } });
     const event = await seedEvent({ seatsAvailable: 50, priceMinor: 200000 });
