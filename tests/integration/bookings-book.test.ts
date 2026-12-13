@@ -91,6 +91,23 @@ describe("POST /api/events/:id/book", () => {
     expect(unchanged.seatsAvailable).toBe(10);
   });
 
+  it("rejects more tickets than seats available, leaving seats unchanged", async () => {
+    const app = createApp({ clock: { now: () => new Date("2025-01-01T00:00:00.000Z") } });
+    const event = await seedEvent({ seatsAvailable: 5 });
+    const user = await seedUser();
+
+    const response = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", user.token)
+      .send({ tickets: 6 });
+
+    expect(response.status).toBe(422);
+    expect(response.body.error.code).toBe("INSUFFICIENT_SEATS");
+
+    const unchanged = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+    expect(unchanged.seatsAvailable).toBe(5);
+  });
+
   it("books N tickets and decrements seats by exactly N", async () => {
     const app = createApp({ clock: { now: () => new Date("2025-01-01T00:00:00.000Z") } });
     const event = await seedEvent({ seatsAvailable: 50, priceMinor: 200000 });
