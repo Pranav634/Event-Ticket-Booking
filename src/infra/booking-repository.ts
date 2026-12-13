@@ -1,5 +1,12 @@
 import type { BookingRepository } from "../app/ports";
-import { EventAlreadyStarted, EventNotFound, InsufficientSeats } from "../domain/errors";
+import {
+  BookingAlreadyCancelled,
+  BookingNotFound,
+  EventAlreadyStarted,
+  EventNotFound,
+  Forbidden,
+  InsufficientSeats,
+} from "../domain/errors";
 import { prisma } from "./prisma";
 
 export const prismaBookingRepository: BookingRepository = {
@@ -27,4 +34,27 @@ export const prismaBookingRepository: BookingRepository = {
 
   listByUser: (userId) =>
     prisma.booking.findMany({ where: { userId } }),
+
+  async cancel({ bookingId, userId, cancelledAt, now }) {
+    return prisma.$transaction(async (tx) => {
+      const booking = await tx.booking.findUnique({
+        where: { id: bookingId },
+        include: { event: true },
+      });
+      if (!booking) throw new BookingNotFound();
+      if (booking.userId !== userId) throw new Forbidden();
+      if (booking.status === "CANCELLED") throw new BookingAlreadyCancelled();
+      if (booking.event.startsAt <= now) throw new EventAlreadyStarted();
+
+      await tx.event.update({
+        where: { id: booking.eventId },
+        data: { seatsAvailable: { increment: booking.tickets } },
+      });
+
+      return tx.booking.update({
+        where: { id: bookingId },
+        data: { status: "CANCELLED", cancelledAt },
+      });
+    });
+  },
 };

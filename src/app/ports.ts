@@ -100,6 +100,7 @@ export interface BookingRepository {
     now: Date;
   }): Promise<SavedBooking>;
   listByUser(userId: string): Promise<SavedBooking[]>;
+  cancel(params: { bookingId: string; userId: string; cancelledAt: Date; now: Date }): Promise<SavedBooking>;
 }
 
 export interface Clock {

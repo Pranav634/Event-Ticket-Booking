@@ -54,7 +54,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 - [x] 26. rejects a booking for an event that has already started (fixed clock) `[!]`
 - [x] 27. never oversells when 20 bookings race for 10 seats `[!]`
 - [x] 28. lists only the logged-in user's bookings `[!]`
-- [ ] 29. cancels a booking, marks it CANCELLED and returns the tickets `[!]`
+- [x] 29. cancels a booking, marks it CANCELLED and returns the tickets `[!]`
 - [ ] 30. rejects a cancellation by anyone other than the owner (403) `[!]`
 - [ ] 31. rejects cancelling the same booking twice (409) `[!]`
 - [ ] 32. rejects cancelling after the event has started (fixed clock) `[!]`
