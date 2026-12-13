@@ -57,7 +57,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 - [x] 29. cancels a booking, marks it CANCELLED and returns the tickets `[!]`
 - [x] 30. rejects a cancellation by anyone other than the owner (403) `[!]`
 - [x] 31. rejects cancelling the same booking twice (409) `[!]`
-- [ ] 32. rejects cancelling after the event has started (fixed clock) `[!]`
+- [x] 32. rejects cancelling after the event has started (fixed clock) `[!]`
 - [ ] 33. adds seats as admin and rejects it for a non-admin `[!]`
 
 If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
