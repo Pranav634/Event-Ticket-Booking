@@ -62,10 +62,15 @@ export interface SavedEvent extends NewEvent {
 // through a guarded UPDATE, or a plain write could undo a concurrent booking.
 export type EventDetails = Omit<NewEvent, "seatsAvailable">;
 
+export interface EventSearch {
+  readonly name?: string;
+}
+
 export interface EventRepository {
   create(event: NewEvent): Promise<SavedEvent>;
   update(id: string, details: EventDetails): Promise<SavedEvent>;
   listStartingAfter(instant: Date): Promise<SavedEvent[]>;
+  search(criteria: EventSearch): Promise<SavedEvent[]>;
 }
 
 export interface Clock {
