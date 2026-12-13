@@ -6,7 +6,7 @@ to resume with no other explanation.
 
 ## Current Phase
 
-Phase 2 — Events (behaviour 6 of 13 done; Phase 1 Auth complete)
+Phase 2 — Events complete (20/20); Phase 1 Auth complete
 
 Phases: 0 Setup · 1 Auth · 2 Events · 3 Bookings · 4 Test report · 5 Frontend ·
 6 README + screenshots + prompts · 7 Submit
@@ -37,13 +37,13 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 - [x] 11. rejects an event with a non-positive price or negative seats
 - [x] 12. lists only upcoming events, soonest first `[!]`
 - [x] 13. searches by partial name, case-insensitively `[!]`
-- [ ] 14. searches by venue and by category
-- [ ] 15. filters by date range (inclusive bounds)
-- [ ] 16. filters by min and max price
-- [ ] 17. combines filters with AND semantics
-- [ ] 18. updates an event's details as admin `[!]`
-- [ ] 19. rejects an update or delete from a non-admin `[!]`
-- [ ] 20. deletes an event as admin and returns 404 for a missing id
+- [x] 14. searches by venue and by category
+- [x] 15. filters by date range (inclusive bounds)
+- [x] 16. filters by min and max price
+- [x] 17. combines filters with AND semantics
+- [x] 18. updates an event's details as admin `[!]`
+- [x] 19. rejects an update or delete from a non-admin `[!]`
+- [x] 20. deletes an event as admin and returns 404 for a missing id
 
 ### Phase 3 — Bookings
 - [ ] 21. books N tickets and decrements seats by exactly N `[!]`
@@ -143,6 +143,25 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
   ascending. `Clock` port + `src/infra/clock.ts` (`systemClock`, the only
   `new Date()`); `createApp({ clock })` defaults to it. Tests fix "now" by
   passing `{ now: () => fixedDate }` — see `events-list.test.ts`.
+- Behaviour 14 — `venue` (partial, case-insensitive like `name`) and `category`
+  (exact, `z.enum(CATEGORIES)`) added to `EventSearch`, `searchQuery`, and the
+  Prisma repository. All filters compose with AND via Prisma's `where` clause.
+- Behaviour 15 — `from`/`to` date range filters on `startsAt`, parsed as ISO
+  datetimes, Prisma `gte`/`lte` for inclusive bounds.
+- Behaviour 16 — `minPrice`/`maxPrice` filters on `priceMinor`, using
+  `z.coerce.number().int()` since query strings are strings. Inclusive bounds.
+- Behaviour 17 — test-only commit: all 6 filters combine with AND semantics.
+  No new implementation; Prisma's `where` already does this.
+- Behaviour 18 — happy-path test for PUT. Added `EventNotFound` (404) and
+  `isRecordNotFound` (P2025) so PUT on a missing id returns 404 instead of 500.
+- Behaviour 19 — `DELETE /api/events/:id` behind `requireAuth` + `requireAdmin`.
+  `DeleteEvent` use-case, `EventRepository.delete` with P2025 → `EventNotFound`.
+  USER token gets 403 on both PUT and DELETE.
+- Behaviour 20 — test-only commit: DELETE returns 204 and the row is gone;
+  missing id returns 404. Implementation was already wired in behaviour 19.
+- **Phase 2 complete.** Error taxonomy additions: `EventNotFound` (404).
+  Search filters: name, venue, category, date range, price range, all AND.
+  DELETE route added. 24 tests across 10 files, all green.
 - Behaviour 13 — public `GET /api/events/search?name=`, `SearchEvents` use-case,
   `EventSearch` criteria (only `name` so far; 14–17 add fields), Prisma
   `contains` + `mode: "insensitive"`. No time filter and no ordering yet — see
@@ -154,19 +173,20 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Behaviour 14: `/tdd searches by venue and by category` — add `venue` (partial,
-case-insensitive like name) and `category` (exact, `z.enum(CATEGORIES)`) to
-`EventSearch` and `searchQuery`. Register `/search` before any future `/:id` GET.
+Phase 3 — Bookings, starting with behaviour 21: books N tickets and decrements
+seats by exactly N.
 
 ## Open Questions
 
-- Search scope: should `/api/events/search` return only upcoming events (like
-  the list) and in soonest-first order? The spec lists the filters but not this.
-  Currently: all events, unordered. Ask before behaviour 17 at the latest.
-
 - Deleting an event that has bookings: the FK is `ON DELETE RESTRICT`, so such a
   delete fails in the database. Should it be rejected with a domain error (409),
-  cascade the bookings, or be soft-deleted? Decide before behaviour 20.
+  cascade the bookings, or be soft-deleted? Decide when bookings exist.
+
+## Resolved Questions (Phase 2)
+
+- Search scope: search returns all events (past and future), unordered. It is a
+  search function, not a filtered list. The list endpoint already handles
+  upcoming-only semantics.
 
 ## Architecture Decisions
 
