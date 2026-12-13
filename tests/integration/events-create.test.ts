@@ -48,4 +48,25 @@ describe("POST /api/events", () => {
     expect(response.body.error.code).toBe("DUPLICATE_EVENT_CODE");
     expect(await prisma.event.count({ where: { code: concert.code } })).toBe(1);
   });
+
+  it("rejects an event with a non-positive price or negative seats", async () => {
+    const app = createApp();
+    const invalidBodies = [
+      { ...concert, code: "ZERO-PRICE", priceMinor: 0 },
+      { ...concert, code: "NEGATIVE-PRICE", priceMinor: -500 },
+      { ...concert, code: "NEGATIVE-SEATS", seatsAvailable: -1 },
+    ];
+
+    const responses = await Promise.all(
+      invalidBodies.map((body) =>
+        request(app).post("/api/events").set("Authorization", bearer("ADMIN")).send(body),
+      ),
+    );
+
+    for (const response of responses) {
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe("VALIDATION_FAILED");
+    }
+    expect(await prisma.event.count()).toBe(0);
+  });
 });
