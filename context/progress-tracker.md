@@ -6,7 +6,7 @@ to resume with no other explanation.
 
 ## Current Phase
 
-Phase 2 — Events (behaviour 4 of 13 done; Phase 1 Auth complete)
+Phase 2 — Events (behaviour 5 of 13 done; Phase 1 Auth complete)
 
 Phases: 0 Setup · 1 Auth · 2 Events · 3 Bookings · 4 Test report · 5 Frontend ·
 6 README + screenshots + prompts · 7 Submit
@@ -35,7 +35,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 - [x] 9. rejects a second event with an existing code (409, from the DB constraint) `[!]`
 - [x] 10. rejects an update that would collide with another event's code
 - [x] 11. rejects an event with a non-positive price or negative seats
-- [ ] 12. lists only upcoming events, soonest first `[!]`
+- [x] 12. lists only upcoming events, soonest first `[!]`
 - [ ] 13. searches by partial name, case-insensitively `[!]`
 - [ ] 14. searches by venue and by category
 - [ ] 15. filters by date range (inclusive bounds)
@@ -139,6 +139,10 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 - Behaviour 11 — `priceMinor` `.int().positive()` (in the shared details schema, so
   PUT gets it too), `seatsAvailable` `.int().nonnegative()` (0 = sold out, allowed).
   Before this, the DB CHECKs already refused the rows but surfaced as 500.
+- Behaviour 12 — public `GET /api/events` returns a plain array, `startsAt > now`
+  ascending. `Clock` port + `src/infra/clock.ts` (`systemClock`, the only
+  `new Date()`); `createApp({ clock })` defaults to it. Tests fix "now" by
+  passing `{ now: () => fixedDate }` — see `events-list.test.ts`.
 
 ## In Progress
 
@@ -146,9 +150,9 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Behaviour 12: `/tdd lists only upcoming events, soonest first` — public
-`GET /api/events`. Needs the injected `Clock` (`src/infra/clock.ts`, the only
-`new Date()`), passed into `createApp`, so the test fixes "now".
+Behaviour 13: `/tdd searches by partial name, case-insensitively` — new
+`GET /api/events/search?name=` (public, upcoming only like the list). Prisma
+`contains` + `mode: "insensitive"`. Register `/search` before any `/:id` GET.
 
 ## Open Questions
 
@@ -206,7 +210,12 @@ Behaviour 12: `/tdd lists only upcoming events, soonest first` — public
   proven by `--no-fsModuleCache` loading cleanly. `fsModuleCache: false` is now set
   in `vitest.config.ts`. (An earlier note blaming `.vitest/` was wrong.) One
   later run still reported "no tests" with the cache off; its error was not
-  captured and 5 runs straight after were green. If it recurs, capture the full
-  output before re-running.
+  captured and 5 runs straight after were green. It then recurred (twice in a
+  row) WITH the module cache off, failing even `app-boot.test.ts`, which imports
+  only `node:child_process` and `vitest` — so the module-cache diagnosis in the
+  `chore:` commit is wrong and the cause is unknown. A `--cache=false` run (the
+  results/ordering cache) loaded cleanly and the next normal run did too, which
+  is suggestive but unproven. No concurrent Vitest process was running. Pending
+  a decision from the user.
 - Backend TDD is the graded artifact. Frontend is one pass. Deploy is optional and
   only if everything else is done.

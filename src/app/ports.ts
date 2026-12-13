@@ -65,4 +65,9 @@ export type EventDetails = Omit<NewEvent, "seatsAvailable">;
 export interface EventRepository {
   create(event: NewEvent): Promise<SavedEvent>;
   update(id: string, details: EventDetails): Promise<SavedEvent>;
+  listStartingAfter(instant: Date): Promise<SavedEvent[]>;
+}
+
+export interface Clock {
+  now(): Date;
 }
