@@ -85,4 +85,34 @@ describe("POST /api/bookings/:id/cancel", () => {
     const seats = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
     expect(seats.seatsAvailable).toBe(10);
   });
+
+  it("rejects cancelling after the event has started", async () => {
+    let now = new Date("2025-01-01T00:00:00.000Z");
+    const app = createApp({ clock: { now: () => now } });
+    const event = await seedEvent({ startsAt: new Date("2025-06-01T14:00:00.000Z"), seatsAvailable: 10 });
+    const user = await seedUser();
+
+    const bookRes = await request(app)
+      .post(`/api/events/${event.id}/book`)
+      .set("Authorization", user.token)
+      .send({ tickets: 1 });
+
+    expect(bookRes.status).toBe(201);
+
+    // Advance the clock past the event start
+    now = new Date("2025-07-01T00:00:00.000Z");
+
+    const response = await request(app)
+      .post(`/api/bookings/${bookRes.body.id}/cancel`)
+      .set("Authorization", user.token);
+
+    expect(response.status).toBe(422);
+    expect(response.body.error.code).toBe("EVENT_ALREADY_STARTED");
+
+    const unchanged = await prisma.booking.findUniqueOrThrow({ where: { id: bookRes.body.id } });
+    expect(unchanged.status).toBe("CONFIRMED");
+
+    const seats = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+    expect(seats.seatsAvailable).toBe(9);
+  });
 });
