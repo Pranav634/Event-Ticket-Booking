@@ -14,8 +14,13 @@ export interface RegisteredUser {
 
 export interface UserRepository {
   create(user: NewUser): Promise<RegisteredUser>;
+  findByEmail(email: string): Promise<RegisteredUser>;
 }
 
 export interface PasswordHasher {
   hash(plainPassword: string): Promise<string>;
+}
+
+export interface TokenIssuer {
+  issue(user: RegisteredUser): string;
 }

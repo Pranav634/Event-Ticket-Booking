@@ -6,7 +6,7 @@ to resume with no other explanation.
 
 ## Current Phase
 
-Phase 1 — Auth (behaviour 3 of 7 done)
+Phase 1 — Auth (behaviour 4 of 7 done)
 
 Phases: 0 Setup · 1 Auth · 2 Events · 3 Bookings · 4 Test report · 5 Frontend ·
 6 README + screenshots + prompts · 7 Submit
@@ -24,7 +24,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 - [x] 1. hashes the password on registration and never returns it `[!]`
 - [x] 2. rejects registration with a duplicate email
 - [x] 3. rejects registration with an invalid email or a password under 8 chars
-- [ ] 4. returns a JWT on correct credentials `[!]`
+- [x] 4. returns a JWT on correct credentials `[!]`
 - [ ] 5. rejects login with a wrong password `[!]`
 - [ ] 6. rejects a protected request with a missing or invalid token `[!]`
 - [ ] 7. rejects a non-admin from an admin-only route `[!]`
@@ -92,6 +92,11 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
   error handler converts any `ZodError` into `ValidationFailed` (400
   `VALIDATION_FAILED`), so routers just call `schema.parse` and let it throw.
   No `details` in the body yet; no test asks for it.
+- Behaviour 4 — `POST /api/auth/login` returns 200 `{ token }`, signed by
+  `src/infra/tokens.ts` with `{ role }`, `sub` = user id, `expiresIn: "1h"`.
+  **Known gap, deliberate:** `LogIn` does not compare the password yet — only the
+  happy path is tested. Behaviour 5 drives the bcrypt compare in. Do not submit
+  between 4 and 5. `findByEmail` returns `RegisteredUser` (no hash) for now.
 
 ## In Progress
 
@@ -99,12 +104,15 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Behaviour 4: `/tdd returns a JWT on correct credentials` — needs `POST /api/auth/login`,
-a `findByEmail` that returns the hash (infra only), bcrypt `compare`, and
-`src/infra/tokens.ts` signing `{ sub, role }` with a 1-hour expiry. Check that
-`JWT_SECRET` is in `.env.test` before starting.
+Behaviour 5: `/tdd rejects login with a wrong password` — 401 `UNAUTHENTICATED`
+via an `Unauthenticated` AppError. Needs the hash for comparison: decide whether
+the repository returns it to `app/` or a `PasswordHasher.verify` compares it.
 
 ## Open Questions
+
+- Login with an unregistered email: not in the behaviour queue. Today
+  `findUniqueOrThrow` makes it a 500. Proposed: the same 401 as a wrong password
+  (no account enumeration), covered as part of behaviour 5. Awaiting confirmation.
 
 - Deleting an event that has bookings: the FK is `ON DELETE RESTRICT`, so such a
   delete fails in the database. Should it be rejected with a domain error (409),

@@ -4,13 +4,14 @@ import { Prisma } from "./generated/prisma/client";
 import { prisma } from "./prisma";
 
 const UNIQUE_CONSTRAINT_VIOLATION = "P2002";
+const publicFields = { id: true, email: true, role: true } as const;
 
 export const prismaUserRepository: UserRepository = {
   create: async (user) => {
     try {
       return await prisma.user.create({
         data: user,
-        select: { id: true, email: true, role: true },
+        select: publicFields,
       });
     } catch (error) {
       if (
@@ -22,4 +23,5 @@ export const prismaUserRepository: UserRepository = {
       throw error;
     }
   },
+  findByEmail: (email) => prisma.user.findUniqueOrThrow({ where: { email }, select: publicFields }),
 };

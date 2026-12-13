@@ -1,6 +1,8 @@
 import express, { type Express } from "express";
+import { makeLogIn } from "../app/log-in";
 import { makeRegisterUser } from "../app/register-user";
 import { bcryptPasswordHasher } from "../infra/password";
+import { jwtTokenIssuer } from "../infra/tokens";
 import { prismaUserRepository } from "../infra/user-repository";
 import { errorHandler } from "./error-handler";
 import { authRouter } from "./routes/auth";
@@ -13,7 +15,8 @@ export function createApp(): Express {
     users: prismaUserRepository,
     passwords: bcryptPasswordHasher,
   });
-  app.use("/api/auth", authRouter(registerUser));
+  const logIn = makeLogIn({ users: prismaUserRepository, tokens: jwtTokenIssuer });
+  app.use("/api/auth", authRouter(registerUser, logIn));
 
   app.use(errorHandler);
 
