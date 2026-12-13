@@ -20,6 +20,12 @@ export const prismaEventRepository: EventRepository = {
     rejectingDuplicateCode(prisma.event.update({ where: { id }, data: details })),
   listStartingAfter: (instant) =>
     prisma.event.findMany({ where: { startsAt: { gt: instant } }, orderBy: { startsAt: "asc" } }),
-  search: ({ name }) =>
-    prisma.event.findMany({ where: { name: { contains: name, mode: "insensitive" } } }),
+  search: ({ name, venue, category }) =>
+    prisma.event.findMany({
+      where: {
+        name: name ? { contains: name, mode: "insensitive" } : undefined,
+        venue: venue ? { contains: venue, mode: "insensitive" } : undefined,
+        category,
+      },
+    }),
 };

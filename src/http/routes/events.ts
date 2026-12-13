@@ -15,7 +15,11 @@ const eventDetailsBody = z.object({
   startsAt: z.iso.datetime().pipe(z.coerce.date()),
   priceMinor: z.number().int().positive(),
 });
-const searchQuery = z.object({ name: z.string().optional() });
+const searchQuery = z.object({
+  name: z.string().optional(),
+  venue: z.string().optional(),
+  category: z.enum(CATEGORIES).optional(),
+});
 
 const createEventBody = eventDetailsBody.extend({ seatsAvailable: z.number().int().nonnegative() });
 
