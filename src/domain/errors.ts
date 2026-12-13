@@ -21,6 +21,15 @@ export class Unauthenticated extends AppError {
   }
 }
 
+export class Forbidden extends AppError {
+  readonly code = "FORBIDDEN";
+  readonly status = 403;
+
+  constructor() {
+    super("You are not allowed to do this");
+  }
+}
+
 export class EmailAlreadyRegistered extends AppError {
   readonly code = "EMAIL_ALREADY_REGISTERED";
   readonly status = 409;

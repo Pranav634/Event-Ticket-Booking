@@ -6,14 +6,15 @@ to resume with no other explanation.
 
 ## Current Phase
 
-Phase 1 — Auth (behaviour 6 of 7 done)
+Phase 2 — Events (behaviour 0 of 13 done; Phase 1 Auth complete)
 
 Phases: 0 Setup · 1 Auth · 2 Events · 3 Bookings · 4 Test report · 5 Frontend ·
 6 README + screenshots + prompts · 7 Submit
 
 ## Current Goal
 
-Registration, login and the auth middleware, one behaviour per `/tdd` cycle.
+Event CRUD and search, one behaviour per `/tdd` cycle. First real use of
+`requireAuth` + `requireAdmin` on a mounted route.
 
 ## Behaviour Queue
 
@@ -27,7 +28,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 - [x] 4. returns a JWT on correct credentials `[!]`
 - [x] 5. rejects login with a wrong password or an unregistered email, identically `[!]`
 - [x] 6. rejects a protected request with a missing or invalid token `[!]`
-- [ ] 7. rejects a non-admin from an admin-only route `[!]`
+- [x] 7. rejects a non-admin from an admin-only route `[!]`
 
 ### Phase 2 — Events
 - [ ] 8. creates an event with a unique code and returns it `[!]`
@@ -105,7 +106,12 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
   rejects a missing/non-Bearer header; `jwtTokenVerifier` pins HS256 and turns
   any jsonwebtoken error (malformed, bad signature, expired) into `Unauthenticated`.
   Tested on a test-only route: no real route is protected until Phase 2 mounts it.
-  `verify` returns nothing yet; identity is not attached to the request.
+- Behaviour 7 — `verify` now returns `AuthenticatedUser { userId, role }` (claims
+  Zod-checked inside the try, so a bad payload is also 401); `requireAuth` sets
+  `req.auth` (declared via global `Express.Request` merging); `requireAdmin`
+  throws `Forbidden` (403 `FORBIDDEN`) unless `req.auth.role === "ADMIN"`.
+- **Phase 1 complete.** Errors in the taxonomy so far: `ValidationFailed`,
+  `Unauthenticated`, `Forbidden`, `EmailAlreadyRegistered`.
 
 ## In Progress
 
@@ -113,9 +119,11 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Behaviour 7: `/tdd rejects a non-admin from an admin-only route` — `requireAdmin`
-after `requireAuth`, 403 `FORBIDDEN`. Needs `verify` to return `{ userId, role }`
-and `requireAuth` to attach it to the request. Same test-only-route approach.
+Behaviour 8: `/tdd creates an event with a unique code and returns it` — new
+`POST /api/events` mounted behind `makeRequireAuth(jwtTokenVerifier)` +
+`requireAdmin` in `app.ts`. No API creates an admin, so the test issues an ADMIN
+token directly with `jwtTokenIssuer` (the user row may need inserting via Prisma
+if the event references its creator — check the schema first).
 
 ## Open Questions
 

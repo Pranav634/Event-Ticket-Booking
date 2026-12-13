@@ -31,6 +31,11 @@ export interface TokenIssuer {
   issue(user: RegisteredUser): string;
 }
 
+export interface AuthenticatedUser {
+  readonly userId: string;
+  readonly role: Role;
+}
+
 export interface TokenVerifier {
-  verify(token: string): void;
+  verify(token: string): AuthenticatedUser;
 }
