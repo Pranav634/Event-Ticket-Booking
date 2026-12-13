@@ -1,3 +1,5 @@
+import type { Category } from "../domain/event";
+
 export type Role = "USER" | "ADMIN";
 
 export interface NewUser {
@@ -39,4 +41,23 @@ export interface AuthenticatedUser {
 
 export interface TokenVerifier {
   verify(token: string): AuthenticatedUser;
+}
+
+export interface NewEvent {
+  readonly code: string;
+  readonly name: string;
+  readonly venue: string;
+  readonly category: Category;
+  readonly startsAt: Date;
+  readonly priceMinor: number;
+  readonly seatsAvailable: number;
+}
+
+// Not named Event: @types/node declares a global Event that would shadow it silently.
+export interface SavedEvent extends NewEvent {
+  readonly id: string;
+}
+
+export interface EventRepository {
+  create(event: NewEvent): Promise<SavedEvent>;
 }
