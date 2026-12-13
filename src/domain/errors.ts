@@ -65,3 +65,12 @@ export class InsufficientSeats extends AppError {
     super("Not enough seats available");
   }
 }
+
+export class EventAlreadyStarted extends AppError {
+  readonly code = "EVENT_ALREADY_STARTED";
+  readonly status = 422;
+
+  constructor() {
+    super("The event has already started");
+  }
+}

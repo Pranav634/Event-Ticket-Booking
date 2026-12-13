@@ -97,6 +97,7 @@ export interface BookingRepository {
     eventId: string;
     tickets: number;
     bookedAt: Date;
+    now: Date;
   }): Promise<SavedBooking>;
 }
 
