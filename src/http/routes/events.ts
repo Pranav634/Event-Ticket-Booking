@@ -2,6 +2,7 @@ import { Router, type RequestHandler } from "express";
 import { z } from "zod";
 import type { CreateEvent } from "../../app/create-event";
 import type { ListUpcomingEvents } from "../../app/list-upcoming-events";
+import type { SearchEvents } from "../../app/search-events";
 import type { UpdateEvent } from "../../app/update-event";
 import { CATEGORIES } from "../../domain/event";
 import { requireAdmin } from "../middleware/require-admin";
@@ -14,6 +15,8 @@ const eventDetailsBody = z.object({
   startsAt: z.iso.datetime().pipe(z.coerce.date()),
   priceMinor: z.number().int().positive(),
 });
+const searchQuery = z.object({ name: z.string().optional() });
+
 const createEventBody = eventDetailsBody.extend({ seatsAvailable: z.number().int().nonnegative() });
 
 export function eventsRouter(deps: {
@@ -21,11 +24,17 @@ export function eventsRouter(deps: {
   createEvent: CreateEvent;
   updateEvent: UpdateEvent;
   listUpcomingEvents: ListUpcomingEvents;
+  searchEvents: SearchEvents;
 }): Router {
   const router = Router();
 
   router.get("/", async (_req, res) => {
     res.status(200).json(await deps.listUpcomingEvents());
+  });
+
+  router.get("/search", async (req, res) => {
+    const criteria = searchQuery.parse(req.query);
+    res.status(200).json(await deps.searchEvents(criteria));
   });
 
   router.post("/", deps.requireAuth, requireAdmin, async (req, res) => {

@@ -6,7 +6,7 @@ to resume with no other explanation.
 
 ## Current Phase
 
-Phase 2 — Events (behaviour 5 of 13 done; Phase 1 Auth complete)
+Phase 2 — Events (behaviour 6 of 13 done; Phase 1 Auth complete)
 
 Phases: 0 Setup · 1 Auth · 2 Events · 3 Bookings · 4 Test report · 5 Frontend ·
 6 README + screenshots + prompts · 7 Submit
@@ -36,7 +36,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 - [x] 10. rejects an update that would collide with another event's code
 - [x] 11. rejects an event with a non-positive price or negative seats
 - [x] 12. lists only upcoming events, soonest first `[!]`
-- [ ] 13. searches by partial name, case-insensitively `[!]`
+- [x] 13. searches by partial name, case-insensitively `[!]`
 - [ ] 14. searches by venue and by category
 - [ ] 15. filters by date range (inclusive bounds)
 - [ ] 16. filters by min and max price
@@ -143,6 +143,10 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
   ascending. `Clock` port + `src/infra/clock.ts` (`systemClock`, the only
   `new Date()`); `createApp({ clock })` defaults to it. Tests fix "now" by
   passing `{ now: () => fixedDate }` — see `events-list.test.ts`.
+- Behaviour 13 — public `GET /api/events/search?name=`, `SearchEvents` use-case,
+  `EventSearch` criteria (only `name` so far; 14–17 add fields), Prisma
+  `contains` + `mode: "insensitive"`. No time filter and no ordering yet — see
+  Open Questions; the test seeds only future events and compares sorted codes.
 
 ## In Progress
 
@@ -150,11 +154,15 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Behaviour 13: `/tdd searches by partial name, case-insensitively` — new
-`GET /api/events/search?name=` (public, upcoming only like the list). Prisma
-`contains` + `mode: "insensitive"`. Register `/search` before any `/:id` GET.
+Behaviour 14: `/tdd searches by venue and by category` — add `venue` (partial,
+case-insensitive like name) and `category` (exact, `z.enum(CATEGORIES)`) to
+`EventSearch` and `searchQuery`. Register `/search` before any future `/:id` GET.
 
 ## Open Questions
+
+- Search scope: should `/api/events/search` return only upcoming events (like
+  the list) and in soonest-first order? The spec lists the filters but not this.
+  Currently: all events, unordered. Ask before behaviour 17 at the latest.
 
 - Deleting an event that has bookings: the FK is `ON DELETE RESTRICT`, so such a
   delete fails in the database. Should it be rejected with a domain error (409),

@@ -3,6 +3,7 @@ import { makeCreateEvent } from "../app/create-event";
 import { makeListUpcomingEvents } from "../app/list-upcoming-events";
 import { makeLogIn } from "../app/log-in";
 import type { Clock } from "../app/ports";
+import { makeSearchEvents } from "../app/search-events";
 import { makeRegisterUser } from "../app/register-user";
 import { makeUpdateEvent } from "../app/update-event";
 import { systemClock } from "../infra/clock";
@@ -35,9 +36,10 @@ export function createApp(deps: { clock?: Clock } = {}): Express {
   const createEvent = makeCreateEvent({ events: prismaEventRepository });
   const updateEvent = makeUpdateEvent({ events: prismaEventRepository });
   const listUpcomingEvents = makeListUpcomingEvents({ events: prismaEventRepository, clock });
+  const searchEvents = makeSearchEvents({ events: prismaEventRepository });
   app.use(
     "/api/events",
-    eventsRouter({ requireAuth, createEvent, updateEvent, listUpcomingEvents }),
+    eventsRouter({ requireAuth, createEvent, updateEvent, listUpcomingEvents, searchEvents }),
   );
 
   app.use(errorHandler);
