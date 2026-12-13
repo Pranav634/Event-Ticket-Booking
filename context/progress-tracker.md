@@ -6,7 +6,7 @@ to resume with no other explanation.
 
 ## Current Phase
 
-Phase 2 — Events complete (20/20); Phase 1 Auth complete
+Phase 3 — Bookings complete (33/33); Phase 2 Events complete; Phase 1 Auth complete
 
 Phases: 0 Setup · 1 Auth · 2 Events · 3 Bookings · 4 Test report · 5 Frontend ·
 6 README + screenshots + prompts · 7 Submit
@@ -58,7 +58,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 - [x] 30. rejects a cancellation by anyone other than the owner (403) `[!]`
 - [x] 31. rejects cancelling the same booking twice (409) `[!]`
 - [x] 32. rejects cancelling after the event has started (fixed clock) `[!]`
-- [ ] 33. adds seats as admin and rejects it for a non-admin `[!]`
+- [x] 33. adds seats as admin and rejects it for a non-admin `[!]`
 
 If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
@@ -184,6 +184,21 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 - Behaviour 27 — test-only: 20-way concurrency test, 10-seat event. Exactly 10
   confirmed, 10 rejected, 0 seats remaining. Fixed seedUser to use a counter
   instead of Date.now(). 31 tests across 11 files, all green.
+- Behaviour 28 — `GET /api/bookings/me` behind `requireAuth`. `ListMyBookings`
+  use-case, `BookingRepository.listByUser`, bookings router, wired in app.ts.
+- Behaviour 29 — `POST /api/bookings/:id/cancel` behind `requireAuth`.
+  `CancelBooking` use-case, `BookingRepository.cancel` with ownership check,
+  already-cancelled check, event-started check, seat return via increment, all
+  inside a Prisma transaction. `BookingNotFound` (404) and
+  `BookingAlreadyCancelled` (409) errors added.
+- Behaviours 30, 31, 32 — test-only commits: ownership (403), double-cancel
+  (409), and after-event-start (422) were all checked in behaviour 29's cancel
+  transaction.
+- Behaviour 33 — `POST /api/events/:id/add-seats` behind `requireAuth` +
+  `requireAdmin`. `AddSeats` use-case, `EventRepository.addSeats` via
+  Prisma `increment`. USER token gets 403.
+- **Phase 3 complete.** 37 tests across 14 files, all green. All 13 booking
+  behaviours (21–33) have paired `test:`/`feat:` commits.
 - Behaviour 13 — public `GET /api/events/search?name=`, `SearchEvents` use-case,
   `EventSearch` criteria (only `name` so far; 14–17 add fields), Prisma
   `contains` + `mode: "insensitive"`. No time filter and no ordering yet — see
@@ -195,7 +210,7 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Phase 3 — Bookings, behaviour 28: lists only the logged-in user's bookings.
+Phase 4 — Test report, then Phase 5 — Frontend.
 
 ## Open Questions
 

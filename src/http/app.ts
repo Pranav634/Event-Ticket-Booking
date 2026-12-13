@@ -1,4 +1,5 @@
 import express, { type Express } from "express";
+import { makeAddSeats } from "../app/add-seats";
 import { makeBookTickets } from "../app/book-tickets";
 import { makeCancelBooking } from "../app/cancel-booking";
 import { makeCreateEvent } from "../app/create-event";
@@ -45,9 +46,10 @@ export function createApp(deps: { clock?: Clock } = {}): Express {
   const listUpcomingEvents = makeListUpcomingEvents({ events: prismaEventRepository, clock });
   const searchEvents = makeSearchEvents({ events: prismaEventRepository });
   const bookTickets = makeBookTickets({ bookings: prismaBookingRepository, clock });
+  const addSeats = makeAddSeats({ events: prismaEventRepository });
   app.use(
     "/api/events",
-    eventsRouter({ requireAuth, createEvent, updateEvent, deleteEvent, listUpcomingEvents, searchEvents, bookTickets }),
+    eventsRouter({ requireAuth, createEvent, updateEvent, deleteEvent, listUpcomingEvents, searchEvents, bookTickets, addSeats }),
   );
 
   const listMyBookings = makeListMyBookings({ bookings: prismaBookingRepository });
