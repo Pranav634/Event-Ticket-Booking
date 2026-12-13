@@ -67,6 +67,30 @@ describe("POST /api/events/:id/book", () => {
     expect(stored.totalMinor).toBe(399600);
   });
 
+  it("rejects 0, negative, or fractional ticket counts, leaving seats unchanged", async () => {
+    const app = createApp({ clock: { now: () => new Date("2025-01-01T00:00:00.000Z") } });
+    const event = await seedEvent({ seatsAvailable: 10 });
+    const user = await seedUser();
+
+    const invalidCounts = [0, -1, -5, 2.5, 0.1];
+    const responses = await Promise.all(
+      invalidCounts.map((tickets) =>
+        request(app)
+          .post(`/api/events/${event.id}/book`)
+          .set("Authorization", user.token)
+          .send({ tickets }),
+      ),
+    );
+
+    for (const response of responses) {
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe("VALIDATION_FAILED");
+    }
+
+    const unchanged = await prisma.event.findUniqueOrThrow({ where: { id: event.id } });
+    expect(unchanged.seatsAvailable).toBe(10);
+  });
+
   it("books N tickets and decrements seats by exactly N", async () => {
     const app = createApp({ clock: { now: () => new Date("2025-01-01T00:00:00.000Z") } });
     const event = await seedEvent({ seatsAvailable: 50, priceMinor: 200000 });
