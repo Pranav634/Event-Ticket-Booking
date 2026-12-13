@@ -1,9 +1,8 @@
 import type { UserRepository } from "../app/ports";
 import { EmailAlreadyRegistered } from "../domain/errors";
-import { Prisma } from "./generated/prisma/client";
 import { prisma } from "./prisma";
+import { isUniqueViolation } from "./prisma-errors";
 
-const UNIQUE_CONSTRAINT_VIOLATION = "P2002";
 const publicFields = { id: true, email: true, role: true } as const;
 
 export const prismaUserRepository: UserRepository = {
@@ -14,10 +13,7 @@ export const prismaUserRepository: UserRepository = {
         select: publicFields,
       });
     } catch (error) {
-      if (
-        error instanceof Prisma.PrismaClientKnownRequestError &&
-        error.code === UNIQUE_CONSTRAINT_VIOLATION
-      ) {
+      if (isUniqueViolation(error)) {
         throw new EmailAlreadyRegistered();
       }
       throw error;

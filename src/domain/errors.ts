@@ -30,6 +30,15 @@ export class Forbidden extends AppError {
   }
 }
 
+export class DuplicateEventCode extends AppError {
+  readonly code = "DUPLICATE_EVENT_CODE";
+  readonly status = 409;
+
+  constructor() {
+    super("An event with this code already exists");
+  }
+}
+
 export class EmailAlreadyRegistered extends AppError {
   readonly code = "EMAIL_ALREADY_REGISTERED";
   readonly status = 409;
