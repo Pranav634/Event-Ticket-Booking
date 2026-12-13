@@ -34,4 +34,18 @@ describe("POST /api/events", () => {
     expect(stored.id).toBe(response.body.id);
     expect(stored.startsAt.toISOString()).toBe(concert.startsAt);
   });
+
+  it("rejects a second event with an existing code", async () => {
+    const app = createApp();
+    await request(app).post("/api/events").set("Authorization", bearer("ADMIN")).send(concert);
+
+    const response = await request(app)
+      .post("/api/events")
+      .set("Authorization", bearer("ADMIN"))
+      .send({ ...concert, name: "A different show", venue: "NSCI Dome, Mumbai" });
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe("DUPLICATE_EVENT_CODE");
+    expect(await prisma.event.count({ where: { code: concert.code } })).toBe(1);
+  });
 });
