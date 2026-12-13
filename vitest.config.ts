@@ -13,6 +13,9 @@ export default defineConfig({
     // Integration tests share one database and truncate it between tests.
     fileParallelism: false,
     passWithNoTests: true,
+    // The on-disk module cache twice served stale modules here, failing every
+    // suite at load with "Cannot read properties of undefined (reading 'config')".
+    fsModuleCache: false,
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
