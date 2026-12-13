@@ -6,7 +6,7 @@ to resume with no other explanation.
 
 ## Current Phase
 
-Phase 2 — Events (behaviour 3 of 13 done; Phase 1 Auth complete)
+Phase 2 — Events (behaviour 4 of 13 done; Phase 1 Auth complete)
 
 Phases: 0 Setup · 1 Auth · 2 Events · 3 Bookings · 4 Test report · 5 Frontend ·
 6 README + screenshots + prompts · 7 Submit
@@ -34,7 +34,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 - [x] 8. creates an event with a unique code and returns it `[!]`
 - [x] 9. rejects a second event with an existing code (409, from the DB constraint) `[!]`
 - [x] 10. rejects an update that would collide with another event's code
-- [ ] 11. rejects an event with a non-positive price or negative seats
+- [x] 11. rejects an event with a non-positive price or negative seats
 - [ ] 12. lists only upcoming events, soonest first `[!]`
 - [ ] 13. searches by partial name, case-insensitively `[!]`
 - [ ] 14. searches by venue and by category
@@ -136,6 +136,9 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
   `rejectingDuplicateCode` in the event repository. Gap: PUT on a missing id is
   an unmapped Prisma `P2025` → 500; decide with behaviour 18/20.
   Test helper `tests/helpers/events.ts` → `seedEvent(overrides)`.
+- Behaviour 11 — `priceMinor` `.int().positive()` (in the shared details schema, so
+  PUT gets it too), `seatsAvailable` `.int().nonnegative()` (0 = sold out, allowed).
+  Before this, the DB CHECKs already refused the rows but surfaced as 500.
 
 ## In Progress
 
@@ -143,9 +146,9 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Behaviour 11: `/tdd rejects an event with a non-positive price or negative seats`
-— on create: `priceMinor` `.positive()`, `seatsAvailable` `.nonnegative()`; 400,
-nothing stored. The DB CHECKs back both.
+Behaviour 12: `/tdd lists only upcoming events, soonest first` — public
+`GET /api/events`. Needs the injected `Clock` (`src/infra/clock.ts`, the only
+`new Date()`), passed into `createApp`, so the test fixes "now".
 
 ## Open Questions
 
