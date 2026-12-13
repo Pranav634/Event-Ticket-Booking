@@ -3,15 +3,19 @@ import { DuplicateEventCode } from "../domain/errors";
 import { prisma } from "./prisma";
 import { isUniqueViolation } from "./prisma-errors";
 
-export const prismaEventRepository: EventRepository = {
-  create: async (event) => {
-    try {
-      return await prisma.event.create({ data: event });
-    } catch (error) {
-      if (isUniqueViolation(error)) {
-        throw new DuplicateEventCode();
-      }
-      throw error;
+async function rejectingDuplicateCode<T>(write: PromiseLike<T>): Promise<T> {
+  try {
+    return await write;
+  } catch (error) {
+    if (isUniqueViolation(error)) {
+      throw new DuplicateEventCode();
     }
-  },
+    throw error;
+  }
+}
+
+export const prismaEventRepository: EventRepository = {
+  create: (event) => rejectingDuplicateCode(prisma.event.create({ data: event })),
+  update: (id, details) =>
+    rejectingDuplicateCode(prisma.event.update({ where: { id }, data: details })),
 };

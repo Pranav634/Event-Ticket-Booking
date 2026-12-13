@@ -6,7 +6,7 @@ to resume with no other explanation.
 
 ## Current Phase
 
-Phase 2 — Events (behaviour 2 of 13 done; Phase 1 Auth complete)
+Phase 2 — Events (behaviour 3 of 13 done; Phase 1 Auth complete)
 
 Phases: 0 Setup · 1 Auth · 2 Events · 3 Bookings · 4 Test report · 5 Frontend ·
 6 README + screenshots + prompts · 7 Submit
@@ -33,7 +33,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 ### Phase 2 — Events
 - [x] 8. creates an event with a unique code and returns it `[!]`
 - [x] 9. rejects a second event with an existing code (409, from the DB constraint) `[!]`
-- [ ] 10. rejects an update that would collide with another event's code
+- [x] 10. rejects an update that would collide with another event's code
 - [ ] 11. rejects an event with a non-positive price or negative seats
 - [ ] 12. lists only upcoming events, soonest first `[!]`
 - [ ] 13. searches by partial name, case-insensitively `[!]`
@@ -129,6 +129,13 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 - Behaviour 9 — `prismaEventRepository.create` maps a unique violation to
   `DuplicateEventCode` (409). The `P2002` check now lives once, in
   `src/infra/prisma-errors.ts` → `isUniqueViolation(error)`, used by both repos.
+- Behaviour 10 — `PUT /api/events/:id` (admin) is a full replacement of
+  `EventDetails` = `NewEvent` minus `seatsAvailable`. Seats are deliberately not
+  editable by PUT: a plain write could undo a concurrent booking's decrement
+  (invariant 1); seats change only via add-seats (33). Collision → 409 via
+  `rejectingDuplicateCode` in the event repository. Gap: PUT on a missing id is
+  an unmapped Prisma `P2025` → 500; decide with behaviour 18/20.
+  Test helper `tests/helpers/events.ts` → `seedEvent(overrides)`.
 
 ## In Progress
 
@@ -136,10 +143,9 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Behaviour 10: `/tdd rejects an update that would collide with another event's code`
-— first needs `PUT /api/events/:id` (admin). The update itself is behaviour 18, so
-this test exercises the collision only: create two events, PUT the second with the
-first's code, expect 409 and the second unchanged. Reuse `isUniqueViolation`.
+Behaviour 11: `/tdd rejects an event with a non-positive price or negative seats`
+— on create: `priceMinor` `.positive()`, `seatsAvailable` `.nonnegative()`; 400,
+nothing stored. The DB CHECKs back both.
 
 ## Open Questions
 
