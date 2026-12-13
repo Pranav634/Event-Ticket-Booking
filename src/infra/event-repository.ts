@@ -21,6 +21,16 @@ export const prismaEventRepository: EventRepository = {
   create: (event) => rejectingDuplicateCode(prisma.event.create({ data: event })),
   update: (id, details) =>
     rejectingDuplicateCode(prisma.event.update({ where: { id }, data: details })),
+  delete: async (id) => {
+    try {
+      await prisma.event.delete({ where: { id } });
+    } catch (error) {
+      if (isRecordNotFound(error)) {
+        throw new EventNotFound();
+      }
+      throw error;
+    }
+  },
   listStartingAfter: (instant) =>
     prisma.event.findMany({ where: { startsAt: { gt: instant } }, orderBy: { startsAt: "asc" } }),
   search: ({ name, venue, category, from, to, minPrice, maxPrice }) =>

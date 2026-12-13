@@ -1,5 +1,6 @@
 import express, { type Express } from "express";
 import { makeCreateEvent } from "../app/create-event";
+import { makeDeleteEvent } from "../app/delete-event";
 import { makeListUpcomingEvents } from "../app/list-upcoming-events";
 import { makeLogIn } from "../app/log-in";
 import type { Clock } from "../app/ports";
@@ -35,11 +36,12 @@ export function createApp(deps: { clock?: Clock } = {}): Express {
   const requireAuth = makeRequireAuth(jwtTokenVerifier);
   const createEvent = makeCreateEvent({ events: prismaEventRepository });
   const updateEvent = makeUpdateEvent({ events: prismaEventRepository });
+  const deleteEvent = makeDeleteEvent({ events: prismaEventRepository });
   const listUpcomingEvents = makeListUpcomingEvents({ events: prismaEventRepository, clock });
   const searchEvents = makeSearchEvents({ events: prismaEventRepository });
   app.use(
     "/api/events",
-    eventsRouter({ requireAuth, createEvent, updateEvent, listUpcomingEvents, searchEvents }),
+    eventsRouter({ requireAuth, createEvent, updateEvent, deleteEvent, listUpcomingEvents, searchEvents }),
   );
 
   app.use(errorHandler);
