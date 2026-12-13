@@ -1,5 +1,6 @@
 import { Router, type RequestHandler } from "express";
 import { z } from "zod";
+import type { AddSeats } from "../../app/add-seats";
 import type { BookTickets } from "../../app/book-tickets";
 import type { CreateEvent } from "../../app/create-event";
 import type { DeleteEvent } from "../../app/delete-event";
@@ -30,6 +31,7 @@ const searchQuery = z.object({
 const createEventBody = eventDetailsBody.extend({ seatsAvailable: z.number().int().nonnegative() });
 
 const bookBody = z.object({ tickets: z.number().int().positive() });
+const addSeatsBody = z.object({ seats: z.number().int().positive() });
 
 export function eventsRouter(deps: {
   requireAuth: RequestHandler;
@@ -39,6 +41,7 @@ export function eventsRouter(deps: {
   listUpcomingEvents: ListUpcomingEvents;
   searchEvents: SearchEvents;
   bookTickets: BookTickets;
+  addSeats: AddSeats;
 }): Router {
   const router = Router();
 
@@ -72,6 +75,12 @@ export function eventsRouter(deps: {
     const { tickets } = bookBody.parse(req.body);
     const booking = await deps.bookTickets({ userId: req.auth!.userId, eventId: req.params.id, tickets });
     res.status(201).json(booking);
+  });
+
+  router.post("/:id/add-seats", deps.requireAuth, requireAdmin, async (req, res) => {
+    const { seats } = addSeatsBody.parse(req.body);
+    const updated = await deps.addSeats(req.params.id, seats);
+    res.status(200).json(updated);
   });
 
   return router;

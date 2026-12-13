@@ -31,6 +31,19 @@ export const prismaEventRepository: EventRepository = {
       throw error;
     }
   },
+  addSeats: async (id, seats) => {
+    try {
+      return await prisma.event.update({
+        where: { id },
+        data: { seatsAvailable: { increment: seats } },
+      });
+    } catch (error) {
+      if (isRecordNotFound(error)) {
+        throw new EventNotFound();
+      }
+      throw error;
+    }
+  },
   listStartingAfter: (instant) =>
     prisma.event.findMany({ where: { startsAt: { gt: instant } }, orderBy: { startsAt: "asc" } }),
   search: ({ name, venue, category, from, to, minPrice, maxPrice }) =>
