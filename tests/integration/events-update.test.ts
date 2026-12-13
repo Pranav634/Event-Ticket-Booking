@@ -10,6 +10,52 @@ describe("PUT /api/events/:id", () => {
   beforeEach(truncateAll);
   afterAll(() => prisma.$disconnect());
 
+  it("updates an event's details and preserves seatsAvailable", async () => {
+    const app = createApp();
+    const event = await seedEvent({ code: "ORIG-CODE", seatsAvailable: 200 });
+
+    const response = await request(app)
+      .put(`/api/events/${event.id}`)
+      .set("Authorization", bearer("ADMIN"))
+      .send({
+        code: "NEW-CODE",
+        name: "Updated Name",
+        venue: "New Venue",
+        category: "THEATRE",
+        startsAt: "2031-01-01T10:00:00.000Z",
+        priceMinor: 300000,
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      id: event.id,
+      code: "NEW-CODE",
+      name: "Updated Name",
+      venue: "New Venue",
+      category: "THEATRE",
+      priceMinor: 300000,
+      seatsAvailable: 200,
+    });
+  });
+
+  it("returns 404 for a non-existent event id", async () => {
+    const app = createApp();
+    const response = await request(app)
+      .put("/api/events/00000000-0000-0000-0000-000000000000")
+      .set("Authorization", bearer("ADMIN"))
+      .send({
+        code: "GHOST",
+        name: "Ghost Event",
+        venue: "Nowhere",
+        category: "CONCERT",
+        startsAt: "2031-01-01T10:00:00.000Z",
+        priceMinor: 100000,
+      });
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe("EVENT_NOT_FOUND");
+  });
+
   it("rejects an update that would collide with another event's code", async () => {
     const app = createApp();
     const first = await seedEvent({ code: "SUNBURN-GOA-2030" });
