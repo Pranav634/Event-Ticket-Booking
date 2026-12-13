@@ -101,7 +101,10 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
   `Unauthenticated("Invalid email or password")`: 401, byte-identical body, so
   login cannot enumerate accounts (user decision). `findCredentialsByEmail`
   returns `UserCredentials` (with hash) or null; only `LogIn` sees the hash.
-  Not covered: timing — an unregistered email skips bcrypt and answers faster.
+  Timing closed in a follow-up `refactor:`: `verify(password, null)` compares
+  against a fixed dummy cost-10 hash and returns false, so both paths do the same
+  bcrypt work. Measured (interleaved, median of 30): before 185 vs 95 ms, after
+  176 vs 177 ms. No automated test — timing assertions would be flaky.
 - Behaviour 6 — `makeRequireAuth(tokens)` in `src/http/middleware/require-auth.ts`
   rejects a missing/non-Bearer header; `jwtTokenVerifier` pins HS256 and turns
   any jsonwebtoken error (malformed, bad signature, expired) into `Unauthenticated`.

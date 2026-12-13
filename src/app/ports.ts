@@ -24,7 +24,8 @@ export interface UserRepository {
 
 export interface PasswordHasher {
   hash(plainPassword: string): Promise<string>;
-  verify(plainPassword: string, passwordHash: string): Promise<boolean>;
+  // A null hash still costs a full comparison and always fails (see password.ts).
+  verify(plainPassword: string, passwordHash: string | null): Promise<boolean>;
 }
 
 export interface TokenIssuer {

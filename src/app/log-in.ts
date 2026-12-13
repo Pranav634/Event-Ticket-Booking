@@ -8,7 +8,8 @@ export interface LogInInput {
 
 export type LogIn = (input: LogInInput) => Promise<{ token: string }>;
 
-// One message for both failures, so a caller cannot tell which emails are registered.
+// One message for both failures, and the same bcrypt work for both, so neither the
+// response nor its timing tells a caller which emails are registered.
 const INVALID_CREDENTIALS = "Invalid email or password";
 
 export function makeLogIn(deps: {
@@ -18,7 +19,8 @@ export function makeLogIn(deps: {
 }): LogIn {
   return async ({ email, password }) => {
     const user = await deps.users.findCredentialsByEmail(email);
-    if (!user || !(await deps.passwords.verify(password, user.passwordHash))) {
+    const passwordMatches = await deps.passwords.verify(password, user?.passwordHash ?? null);
+    if (!user || !passwordMatches) {
       throw new Unauthenticated(INVALID_CREDENTIALS);
     }
     return { token: deps.tokens.issue(user) };
