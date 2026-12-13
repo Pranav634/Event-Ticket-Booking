@@ -1,7 +1,7 @@
 import type { EventRepository } from "../app/ports";
-import { DuplicateEventCode } from "../domain/errors";
+import { DuplicateEventCode, EventNotFound } from "../domain/errors";
 import { prisma } from "./prisma";
-import { isUniqueViolation } from "./prisma-errors";
+import { isRecordNotFound, isUniqueViolation } from "./prisma-errors";
 
 async function rejectingDuplicateCode<T>(write: PromiseLike<T>): Promise<T> {
   try {
@@ -9,6 +9,9 @@ async function rejectingDuplicateCode<T>(write: PromiseLike<T>): Promise<T> {
   } catch (error) {
     if (isUniqueViolation(error)) {
       throw new DuplicateEventCode();
+    }
+    if (isRecordNotFound(error)) {
+      throw new EventNotFound();
     }
     throw error;
   }
