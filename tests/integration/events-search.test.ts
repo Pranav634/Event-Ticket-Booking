@@ -24,4 +24,25 @@ describe("GET /api/events/search", () => {
     expect(response.status).toBe(200);
     expect(codesOf(response.body)).toEqual(["COLDPLAY", "TRIBUTE"]);
   });
+
+  it("searches by venue (partial, case-insensitive) and by category (exact)", async () => {
+    const app = createApp();
+    await seedEvent({ code: "CONCERT-MUM", venue: "NSCI Dome, Mumbai", category: "CONCERT" });
+    await seedEvent({ code: "CONF-MUM", venue: "NSCI Dome, Mumbai", category: "CONFERENCE" });
+    await seedEvent({ code: "CONCERT-DEL", venue: "JLN Stadium, Delhi", category: "CONCERT" });
+
+    const byVenue = await request(app).get("/api/events/search").query({ venue: "nsci" });
+    expect(byVenue.status).toBe(200);
+    expect(codesOf(byVenue.body)).toEqual(["CONCERT-MUM", "CONF-MUM"]);
+
+    const byCategory = await request(app).get("/api/events/search").query({ category: "CONCERT" });
+    expect(byCategory.status).toBe(200);
+    expect(codesOf(byCategory.body)).toEqual(["CONCERT-DEL", "CONCERT-MUM"]);
+
+    const combined = await request(app)
+      .get("/api/events/search")
+      .query({ venue: "nsci", category: "CONCERT" });
+    expect(combined.status).toBe(200);
+    expect(codesOf(combined.body)).toEqual(["CONCERT-MUM"]);
+  });
 });
