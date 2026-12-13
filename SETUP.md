@@ -13,7 +13,7 @@ git commit -m "chore: add context files and TDD workflow
 Adopted a six-file context methodology and a commit-msg hook that
 enforces the AI co-author trailer. Context files written by hand.
 
-Co-authored-by: Claude <AI@users.noreply.github.com>"  # must PASS
+Co-authored-by: Claude <noreply@anthropic.com>"  # must PASS
 ```
 
 Then open Claude Code and send the kick-off prompt. First real command:

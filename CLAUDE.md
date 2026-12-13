@@ -29,7 +29,7 @@ After one cycle, STOP and report. Do not start the next behaviour unprompted.
 
 <1-3 lines: what you generated, what I changed or verified by hand>
 
-Co-authored-by: Claude <AI@users.noreply.github.com>
+Co-authored-by: Claude <noreply@anthropic.com>
 ```
 
 Types: `test:` `feat:` `refactor:` `chore:` `docs:`.

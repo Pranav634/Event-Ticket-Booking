@@ -35,7 +35,7 @@ Never run ahead through several behaviours because they "look similar".
 
 <1-3 lines: what you generated, and what I changed or verified by hand>
 
-Co-authored-by: Claude <AI@users.noreply.github.com>
+Co-authored-by: Claude <noreply@anthropic.com>
 ```
 
 - Types: `test:` `feat:` `refactor:` `chore:` `docs:`
