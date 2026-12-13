@@ -21,6 +21,8 @@ const searchQuery = z.object({
   category: z.enum(CATEGORIES).optional(),
   from: z.iso.datetime().pipe(z.coerce.date()).optional(),
   to: z.iso.datetime().pipe(z.coerce.date()).optional(),
+  minPrice: z.coerce.number().int().optional(),
+  maxPrice: z.coerce.number().int().optional(),
 });
 
 const createEventBody = eventDetailsBody.extend({ seatsAvailable: z.number().int().nonnegative() });
