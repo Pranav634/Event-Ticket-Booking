@@ -6,7 +6,7 @@ to resume with no other explanation.
 
 ## Current Phase
 
-Phase 1 — Auth (behaviour 1 of 7 done)
+Phase 1 — Auth (behaviour 2 of 7 done)
 
 Phases: 0 Setup · 1 Auth · 2 Events · 3 Bookings · 4 Test report · 5 Frontend ·
 6 README + screenshots + prompts · 7 Submit
@@ -22,7 +22,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 
 ### Phase 1 — Auth
 - [x] 1. hashes the password on registration and never returns it `[!]`
-- [ ] 2. rejects registration with a duplicate email
+- [x] 2. rejects registration with a duplicate email
 - [ ] 3. rejects registration with an invalid email or a password under 8 chars
 - [ ] 4. returns a JWT on correct credentials `[!]`
 - [ ] 5. rejects login with a wrong password `[!]`
@@ -83,6 +83,11 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 - Behaviour 1 — `POST /api/auth/register` returns 201 `{ id, email, role }`;
   the password is stored as a bcrypt hash (cost 10). The repository's `create`
   selects only `id, email, role`, so the hash never leaves `src/infra/`.
+- Behaviour 2 — a duplicate email returns 409 `EMAIL_ALREADY_REGISTERED`. The
+  unique index is the enforcement: the repository catches `P2002` and rethrows
+  `EmailAlreadyRegistered`. Added `src/domain/errors.ts` (abstract `AppError` +
+  that one subclass only) and `src/http/error-handler.ts`, registered last; a
+  non-`AppError` falls through to Express's default 500.
 
 ## In Progress
 
@@ -90,9 +95,9 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Behaviour 2: `/tdd rejects registration with a duplicate email` — needs the
-`AppError` taxonomy and the single error mapper (409 `EMAIL_ALREADY_REGISTERED`,
-from the unique index via `P2002`, not a pre-flight read).
+Behaviour 3: `/tdd rejects registration with an invalid email or a password under 8 chars`
+— add `ValidationFailed` (400 `VALIDATION_FAILED`) to `src/domain/errors.ts` and
+turn the router's Zod failure into it; today a Zod error falls through as a 500.
 
 ## Open Questions
 
@@ -139,5 +144,8 @@ from the unique index via `P2002`, not a pre-flight read).
 
 - Deadline: submit by 21:30 IST today. Push after every cycle so the repo is always
   submittable; never let submission depend on finishing the next thing.
+- Vitest once failed to load the suite with `TypeError: Cannot read properties of
+  undefined (reading 'config')` at the first `describe`, with no test run. Deleting
+  the untracked `.vitest/` folder cleared it. If it recurs, delete `.vitest/` first.
 - Backend TDD is the graded artifact. Frontend is one pass. Deploy is optional and
   only if everything else is done.
