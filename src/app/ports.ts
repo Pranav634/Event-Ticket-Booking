@@ -66,6 +66,8 @@ export interface EventSearch {
   readonly name?: string;
   readonly venue?: string;
   readonly category?: Category;
+  readonly from?: Date;
+  readonly to?: Date;
 }
 
 export interface EventRepository {

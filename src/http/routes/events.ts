@@ -19,6 +19,8 @@ const searchQuery = z.object({
   name: z.string().optional(),
   venue: z.string().optional(),
   category: z.enum(CATEGORIES).optional(),
+  from: z.iso.datetime().pipe(z.coerce.date()).optional(),
+  to: z.iso.datetime().pipe(z.coerce.date()).optional(),
 });
 
 const createEventBody = eventDetailsBody.extend({ seatsAvailable: z.number().int().nonnegative() });
