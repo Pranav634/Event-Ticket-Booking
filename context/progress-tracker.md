@@ -205,17 +205,12 @@ Behaviour 13: `/tdd searches by partial name, case-insensitively` — new
 - Deadline: submit by 21:30 IST today. Push after every cycle so the repo is always
   submittable; never let submission depend on finishing the next thing.
 - Vitest twice failed to load every suite with `TypeError: Cannot read properties
-  of undefined (reading 'config')` at the first `describe`. Cause: Vitest 5's
-  on-disk module cache (`node_modules/.vitest-cache`) serving stale modules —
-  proven by `--no-fsModuleCache` loading cleanly. `fsModuleCache: false` is now set
-  in `vitest.config.ts`. (An earlier note blaming `.vitest/` was wrong.) One
-  later run still reported "no tests" with the cache off; its error was not
-  captured and 5 runs straight after were green. It then recurred (twice in a
-  row) WITH the module cache off, failing even `app-boot.test.ts`, which imports
-  only `node:child_process` and `vitest` — so the module-cache diagnosis in the
-  `chore:` commit is wrong and the cause is unknown. A `--cache=false` run (the
-  results/ordering cache) loaded cleanly and the next normal run did too, which
-  is suggestive but unproven. No concurrent Vitest process was running. Pending
-  a decision from the user.
+  of undefined (reading 'config')` at the first `describe`. **Cause unknown.**
+  Two wrong diagnoses so far: deleting `.vitest/` (coincidence), and the on-disk
+  module cache (it recurred with `fsModuleCache: false`, even in
+  `app-boot.test.ts`, which imports only `node:child_process` and `vitest`); that
+  setting was reverted. No concurrent Vitest process was running. Workaround:
+  re-run with `npx vitest run --cache=false`; it loaded cleanly once (suggestive,
+  unproven). If it recurs, save the full output before re-running.
 - Backend TDD is the graded artifact. Frontend is one pass. Deploy is optional and
   only if everything else is done.
