@@ -50,7 +50,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 - [x] 22. stores user, event, tickets, total price, timestamp and CONFIRMED status `[!]`
 - [x] 23. computes total as price at booking time x tickets `[!]`
 - [x] 24. rejects 0, negative, or fractional ticket counts, leaving seats unchanged `[!]`
-- [ ] 25. rejects more tickets than seats available, leaving seats unchanged `[!]`
+- [x] 25. rejects more tickets than seats available, leaving seats unchanged `[!]`
 - [ ] 26. rejects a booking for an event that has already started (fixed clock) `[!]`
 - [ ] 27. never oversells when 20 bookings race for 10 seats `[!]`
 - [ ] 28. lists only the logged-in user's bookings `[!]`
