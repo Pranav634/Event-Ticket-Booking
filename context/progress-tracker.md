@@ -52,7 +52,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 - [x] 24. rejects 0, negative, or fractional ticket counts, leaving seats unchanged `[!]`
 - [x] 25. rejects more tickets than seats available, leaving seats unchanged `[!]`
 - [x] 26. rejects a booking for an event that has already started (fixed clock) `[!]`
-- [ ] 27. never oversells when 20 bookings race for 10 seats `[!]`
+- [x] 27. never oversells when 20 bookings race for 10 seats `[!]`
 - [ ] 28. lists only the logged-in user's bookings `[!]`
 - [ ] 29. cancels a booking, marks it CANCELLED and returns the tickets `[!]`
 - [ ] 30. rejects a cancellation by anyone other than the owner (403) `[!]`
@@ -172,6 +172,18 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
   eventId, tickets, totalMinor, bookedAt, status CONFIRMED, cancelledAt null) in
   both the response and the DB row. No new implementation; Prisma's required
   columns meant behaviour 21 already stored all fields correctly.
+- Behaviour 23 — test-only: totalMinor = priceMinor * tickets, snapshot survives
+  a later price update. No new implementation.
+- Behaviour 24 — test-only: Zod z.number().int().positive() rejects 0, negatives,
+  fractions at the route boundary. No new code.
+- Behaviour 25 — test-only: guarded updateMany WHERE rejects oversell with
+  InsufficientSeats (422). No new code.
+- Behaviour 26 — `EventAlreadyStarted` error (422), time check
+  `event.startsAt <= now` inside the booking transaction before the guarded
+  UPDATE. `now` threaded from Clock through use-case into repository.
+- Behaviour 27 — test-only: 20-way concurrency test, 10-seat event. Exactly 10
+  confirmed, 10 rejected, 0 seats remaining. Fixed seedUser to use a counter
+  instead of Date.now(). 31 tests across 11 files, all green.
 - Behaviour 13 — public `GET /api/events/search?name=`, `SearchEvents` use-case,
   `EventSearch` criteria (only `name` so far; 14–17 add fields), Prisma
   `contains` + `mode: "insensitive"`. No time filter and no ordering yet — see
@@ -183,8 +195,7 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Phase 3 — Bookings, behaviour 23: computes total as price at booking time x
-tickets.
+Phase 3 — Bookings, behaviour 28: lists only the logged-in user's bookings.
 
 ## Open Questions
 
