@@ -24,4 +24,7 @@ export const prismaBookingRepository: BookingRepository = {
       });
     });
   },
+
+  listByUser: (userId) =>
+    prisma.booking.findMany({ where: { userId } }),
 };
