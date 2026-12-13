@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/infra/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Category {
+  CONCERT
+  CONFERENCE
+  SPORTS
+  THEATRE
+}
+
+enum BookingStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(USER)
+  bookings     Booking[]
+}
+
+model Event {
+  id             String    @id @default(uuid())
+  code           String    @unique
+  name           String
+  venue          String
+  category       Category
+  startsAt       DateTime
+  priceMinor     Int
+  seatsAvailable Int
+  bookings       Booking[]
+
+  @@index([startsAt])
+}
+
+// bookedAt and cancelledAt have no DB default: they come from the injected Clock,
+// so time-dependent rules stay deterministic under test.
+model Booking {
+  id          String        @id @default(uuid())
+  userId      String
+  eventId     String
+  tickets     Int
+  totalMinor  Int
+  status      BookingStatus @default(CONFIRMED)
+  bookedAt    DateTime
+  cancelledAt DateTime?
+  user        User          @relation(fields: [userId], references: [id])
+  event       Event         @relation(fields: [eventId], references: [id])
+
+  @@index([userId])
+  @@index([eventId])
+}
