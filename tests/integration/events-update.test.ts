@@ -56,6 +56,38 @@ describe("PUT /api/events/:id", () => {
     expect(response.body.error.code).toBe("EVENT_NOT_FOUND");
   });
 
+  it("rejects an update from a non-admin", async () => {
+    const app = createApp();
+    const event = await seedEvent();
+
+    const response = await request(app)
+      .put(`/api/events/${event.id}`)
+      .set("Authorization", bearer("USER"))
+      .send({
+        code: event.code,
+        name: event.name,
+        venue: event.venue,
+        category: event.category,
+        startsAt: event.startsAt.toISOString(),
+        priceMinor: event.priceMinor,
+      });
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe("FORBIDDEN");
+  });
+
+  it("rejects a delete from a non-admin", async () => {
+    const app = createApp();
+    const event = await seedEvent();
+
+    const response = await request(app)
+      .delete(`/api/events/${event.id}`)
+      .set("Authorization", bearer("USER"));
+
+    expect(response.status).toBe(403);
+    expect(response.body.error.code).toBe("FORBIDDEN");
+  });
+
   it("rejects an update that would collide with another event's code", async () => {
     const app = createApp();
     const first = await seedEvent({ code: "SUNBURN-GOA-2030" });
