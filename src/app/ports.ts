@@ -75,6 +75,7 @@ export interface EventSearch {
 export interface EventRepository {
   create(event: NewEvent): Promise<SavedEvent>;
   update(id: string, details: EventDetails): Promise<SavedEvent>;
+  delete(id: string): Promise<void>;
   listStartingAfter(instant: Date): Promise<SavedEvent[]>;
   search(criteria: EventSearch): Promise<SavedEvent[]>;
 }

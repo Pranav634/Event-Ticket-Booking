@@ -1,6 +1,7 @@
 import { Router, type RequestHandler } from "express";
 import { z } from "zod";
 import type { CreateEvent } from "../../app/create-event";
+import type { DeleteEvent } from "../../app/delete-event";
 import type { ListUpcomingEvents } from "../../app/list-upcoming-events";
 import type { SearchEvents } from "../../app/search-events";
 import type { UpdateEvent } from "../../app/update-event";
@@ -31,6 +32,7 @@ export function eventsRouter(deps: {
   requireAuth: RequestHandler;
   createEvent: CreateEvent;
   updateEvent: UpdateEvent;
+  deleteEvent: DeleteEvent;
   listUpcomingEvents: ListUpcomingEvents;
   searchEvents: SearchEvents;
 }): Router {
@@ -55,6 +57,11 @@ export function eventsRouter(deps: {
     const details = eventDetailsBody.parse(req.body);
     const updated = await deps.updateEvent(req.params.id, details);
     res.status(200).json(updated);
+  });
+
+  router.delete("/:id", deps.requireAuth, requireAdmin, async (req, res) => {
+    await deps.deleteEvent(req.params.id);
+    res.status(204).end();
   });
 
   return router;
