@@ -59,4 +59,18 @@ describe("GET /api/events/search", () => {
     expect(response.status).toBe(200);
     expect(codesOf(response.body)).toEqual(["JAN", "MAR"]);
   });
+
+  it("filters by min and max price (inclusive)", async () => {
+    const app = createApp();
+    await seedEvent({ code: "CHEAP", priceMinor: 50000 });
+    await seedEvent({ code: "MID", priceMinor: 150000 });
+    await seedEvent({ code: "PRICEY", priceMinor: 500000 });
+
+    const response = await request(app)
+      .get("/api/events/search")
+      .query({ minPrice: "50000", maxPrice: "150000" });
+
+    expect(response.status).toBe(200);
+    expect(codesOf(response.body)).toEqual(["CHEAP", "MID"]);
+  });
 });
