@@ -12,6 +12,11 @@ export class ValidationFailed extends AppError {
   }
 }
 
+export class Unauthenticated extends AppError {
+  readonly code = "UNAUTHENTICATED";
+  readonly status = 401;
+}
+
 export class EmailAlreadyRegistered extends AppError {
   readonly code = "EMAIL_ALREADY_REGISTERED";
   readonly status = 409;

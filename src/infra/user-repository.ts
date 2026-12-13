@@ -23,5 +23,6 @@ export const prismaUserRepository: UserRepository = {
       throw error;
     }
   },
-  findByEmail: (email) => prisma.user.findUniqueOrThrow({ where: { email }, select: publicFields }),
+  findCredentialsByEmail: (email) =>
+    prisma.user.findUnique({ where: { email }, select: { ...publicFields, passwordHash: true } }),
 };

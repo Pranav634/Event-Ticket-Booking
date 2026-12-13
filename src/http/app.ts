@@ -15,7 +15,11 @@ export function createApp(): Express {
     users: prismaUserRepository,
     passwords: bcryptPasswordHasher,
   });
-  const logIn = makeLogIn({ users: prismaUserRepository, tokens: jwtTokenIssuer });
+  const logIn = makeLogIn({
+    users: prismaUserRepository,
+    passwords: bcryptPasswordHasher,
+    tokens: jwtTokenIssuer,
+  });
   app.use("/api/auth", authRouter(registerUser, logIn));
 
   app.use(errorHandler);

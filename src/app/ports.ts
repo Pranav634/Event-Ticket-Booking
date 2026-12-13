@@ -5,20 +5,26 @@ export interface NewUser {
   readonly passwordHash: string;
 }
 
-// Deliberately has no passwordHash: the hash never leaves the infrastructure layer.
+// Deliberately has no passwordHash: this is the shape that may reach a response.
 export interface RegisteredUser {
   readonly id: string;
   readonly email: string;
   readonly role: Role;
 }
 
+// Only LogIn ever sees this; it never crosses into src/http/.
+export interface UserCredentials extends RegisteredUser {
+  readonly passwordHash: string;
+}
+
 export interface UserRepository {
   create(user: NewUser): Promise<RegisteredUser>;
-  findByEmail(email: string): Promise<RegisteredUser>;
+  findCredentialsByEmail(email: string): Promise<UserCredentials | null>;
 }
 
 export interface PasswordHasher {
   hash(plainPassword: string): Promise<string>;
+  verify(plainPassword: string, passwordHash: string): Promise<boolean>;
 }
 
 export interface TokenIssuer {

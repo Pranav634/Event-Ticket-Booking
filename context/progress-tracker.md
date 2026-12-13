@@ -6,7 +6,7 @@ to resume with no other explanation.
 
 ## Current Phase
 
-Phase 1 — Auth (behaviour 4 of 7 done)
+Phase 1 — Auth (behaviour 5 of 7 done)
 
 Phases: 0 Setup · 1 Auth · 2 Events · 3 Bookings · 4 Test report · 5 Frontend ·
 6 README + screenshots + prompts · 7 Submit
@@ -25,7 +25,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 - [x] 2. rejects registration with a duplicate email
 - [x] 3. rejects registration with an invalid email or a password under 8 chars
 - [x] 4. returns a JWT on correct credentials `[!]`
-- [ ] 5. rejects login with a wrong password `[!]`
+- [x] 5. rejects login with a wrong password or an unregistered email, identically `[!]`
 - [ ] 6. rejects a protected request with a missing or invalid token `[!]`
 - [ ] 7. rejects a non-admin from an admin-only route `[!]`
 
@@ -94,9 +94,13 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
   No `details` in the body yet; no test asks for it.
 - Behaviour 4 — `POST /api/auth/login` returns 200 `{ token }`, signed by
   `src/infra/tokens.ts` with `{ role }`, `sub` = user id, `expiresIn: "1h"`.
-  **Known gap, deliberate:** `LogIn` does not compare the password yet — only the
-  happy path is tested. Behaviour 5 drives the bcrypt compare in. Do not submit
-  between 4 and 5. `findByEmail` returns `RegisteredUser` (no hash) for now.
+  Behaviour 4 shipped without a password compare (only the happy path was
+  tested); behaviour 5 closed that gap.
+- Behaviour 5 — wrong password and unregistered email both throw
+  `Unauthenticated("Invalid email or password")`: 401, byte-identical body, so
+  login cannot enumerate accounts (user decision). `findCredentialsByEmail`
+  returns `UserCredentials` (with hash) or null; only `LogIn` sees the hash.
+  Not covered: timing — an unregistered email skips bcrypt and answers faster.
 
 ## In Progress
 
@@ -104,15 +108,13 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Behaviour 5: `/tdd rejects login with a wrong password` — 401 `UNAUTHENTICATED`
-via an `Unauthenticated` AppError. Needs the hash for comparison: decide whether
-the repository returns it to `app/` or a `PasswordHasher.verify` compares it.
+Behaviour 6: `/tdd rejects a protected request with a missing or invalid token`
+— no protected route exists yet, so test `requireAuth` on a test-only Express app
+mounted with the real error handler. Cover missing, malformed, wrong-secret and
+expired tokens, plus a valid-token control so the middleware cannot reject everything.
 
 ## Open Questions
 
-- Login with an unregistered email: not in the behaviour queue. Today
-  `findUniqueOrThrow` makes it a 500. Proposed: the same 401 as a wrong password
-  (no account enumeration), covered as part of behaviour 5. Awaiting confirmation.
 
 - Deleting an event that has bookings: the FK is `ON DELETE RESTRICT`, so such a
   delete fails in the database. Should it be rejected with a domain error (409),
@@ -152,6 +154,11 @@ the repository returns it to `app/` or a `PasswordHasher.verify` compares it.
   `Clock`, so the time-dependent rules stay deterministic.
 - **Tests read `.env.test` inside `vitest.config.ts`** — not via an npm-script
   wrapper, so no way of launching Vitest can reach the production branch.
+
+## Resolved Questions
+
+- Login with an unregistered email → same 401 and identical body as a wrong
+  password, folded into behaviour 5. Decided by the user: prevents user enumeration.
 
 ## Session Notes
 
