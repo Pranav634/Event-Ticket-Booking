@@ -47,7 +47,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 
 ### Phase 3 — Bookings
 - [x] 21. books N tickets and decrements seats by exactly N `[!]`
-- [ ] 22. stores user, event, tickets, total price, timestamp and CONFIRMED status `[!]`
+- [x] 22. stores user, event, tickets, total price, timestamp and CONFIRMED status `[!]`
 - [ ] 23. computes total as price at booking time x tickets `[!]`
 - [ ] 24. rejects 0, negative, or fractional ticket counts, leaving seats unchanged `[!]`
 - [ ] 25. rejects more tickets than seats available, leaving seats unchanged `[!]`
@@ -168,6 +168,10 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
   the concurrency guard. `totalMinor = priceMinor * tickets` snapshotted in the tx.
   `seedUser` helper added for FK-safe booking tests. `InsufficientSeats` error
   added (422). 25 tests across 11 files, all green.
+- Behaviour 22 — test-only commit: asserts the full booking record shape (userId,
+  eventId, tickets, totalMinor, bookedAt, status CONFIRMED, cancelledAt null) in
+  both the response and the DB row. No new implementation; Prisma's required
+  columns meant behaviour 21 already stored all fields correctly.
 - Behaviour 13 — public `GET /api/events/search?name=`, `SearchEvents` use-case,
   `EventSearch` criteria (only `name` so far; 14–17 add fields), Prisma
   `contains` + `mode: "insensitive"`. No time filter and no ordering yet — see
@@ -179,8 +183,8 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Phase 3 — Bookings, behaviour 22: stores user, event, tickets, total price,
-timestamp and CONFIRMED status.
+Phase 3 — Bookings, behaviour 23: computes total as price at booking time x
+tickets.
 
 ## Open Questions
 
