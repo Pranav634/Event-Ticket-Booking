@@ -6,7 +6,7 @@ to resume with no other explanation.
 
 ## Current Phase
 
-Phase 1 — Auth (behaviour 5 of 7 done)
+Phase 1 — Auth (behaviour 6 of 7 done)
 
 Phases: 0 Setup · 1 Auth · 2 Events · 3 Bookings · 4 Test report · 5 Frontend ·
 6 README + screenshots + prompts · 7 Submit
@@ -26,7 +26,7 @@ Work strictly top to bottom. One `/tdd` cycle each. Tick when both the `test:` a
 - [x] 3. rejects registration with an invalid email or a password under 8 chars
 - [x] 4. returns a JWT on correct credentials `[!]`
 - [x] 5. rejects login with a wrong password or an unregistered email, identically `[!]`
-- [ ] 6. rejects a protected request with a missing or invalid token `[!]`
+- [x] 6. rejects a protected request with a missing or invalid token `[!]`
 - [ ] 7. rejects a non-admin from an admin-only route `[!]`
 
 ### Phase 2 — Events
@@ -101,6 +101,11 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
   login cannot enumerate accounts (user decision). `findCredentialsByEmail`
   returns `UserCredentials` (with hash) or null; only `LogIn` sees the hash.
   Not covered: timing — an unregistered email skips bcrypt and answers faster.
+- Behaviour 6 — `makeRequireAuth(tokens)` in `src/http/middleware/require-auth.ts`
+  rejects a missing/non-Bearer header; `jwtTokenVerifier` pins HS256 and turns
+  any jsonwebtoken error (malformed, bad signature, expired) into `Unauthenticated`.
+  Tested on a test-only route: no real route is protected until Phase 2 mounts it.
+  `verify` returns nothing yet; identity is not attached to the request.
 
 ## In Progress
 
@@ -108,13 +113,11 @@ If behind schedule, cut 14, 15, 16, 17, 20 — in that order. Never cut a `[!]`.
 
 ## Next Up
 
-Behaviour 6: `/tdd rejects a protected request with a missing or invalid token`
-— no protected route exists yet, so test `requireAuth` on a test-only Express app
-mounted with the real error handler. Cover missing, malformed, wrong-secret and
-expired tokens, plus a valid-token control so the middleware cannot reject everything.
+Behaviour 7: `/tdd rejects a non-admin from an admin-only route` — `requireAdmin`
+after `requireAuth`, 403 `FORBIDDEN`. Needs `verify` to return `{ userId, role }`
+and `requireAuth` to attach it to the request. Same test-only-route approach.
 
 ## Open Questions
-
 
 - Deleting an event that has bookings: the FK is `ON DELETE RESTRICT`, so such a
   delete fails in the database. Should it be rejected with a domain error (409),

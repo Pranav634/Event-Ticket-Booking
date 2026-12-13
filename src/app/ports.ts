@@ -30,3 +30,7 @@ export interface PasswordHasher {
 export interface TokenIssuer {
   issue(user: RegisteredUser): string;
 }
+
+export interface TokenVerifier {
+  verify(token: string): void;
+}
