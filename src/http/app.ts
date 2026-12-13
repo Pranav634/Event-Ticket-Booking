@@ -1,8 +1,11 @@
 import express, { type Express } from "express";
 import { makeCreateEvent } from "../app/create-event";
+import { makeListUpcomingEvents } from "../app/list-upcoming-events";
 import { makeLogIn } from "../app/log-in";
+import type { Clock } from "../app/ports";
 import { makeRegisterUser } from "../app/register-user";
 import { makeUpdateEvent } from "../app/update-event";
+import { systemClock } from "../infra/clock";
 import { prismaEventRepository } from "../infra/event-repository";
 import { bcryptPasswordHasher } from "../infra/password";
 import { jwtTokenIssuer, jwtTokenVerifier } from "../infra/tokens";
@@ -12,7 +15,8 @@ import { makeRequireAuth } from "./middleware/require-auth";
 import { authRouter } from "./routes/auth";
 import { eventsRouter } from "./routes/events";
 
-export function createApp(): Express {
+export function createApp(deps: { clock?: Clock } = {}): Express {
+  const clock = deps.clock ?? systemClock;
   const app = express();
   app.use(express.json({ limit: "10kb" }));
 
@@ -30,7 +34,11 @@ export function createApp(): Express {
   const requireAuth = makeRequireAuth(jwtTokenVerifier);
   const createEvent = makeCreateEvent({ events: prismaEventRepository });
   const updateEvent = makeUpdateEvent({ events: prismaEventRepository });
-  app.use("/api/events", eventsRouter({ requireAuth, createEvent, updateEvent }));
+  const listUpcomingEvents = makeListUpcomingEvents({ events: prismaEventRepository, clock });
+  app.use(
+    "/api/events",
+    eventsRouter({ requireAuth, createEvent, updateEvent, listUpcomingEvents }),
+  );
 
   app.use(errorHandler);
 

@@ -1,6 +1,7 @@
 import { Router, type RequestHandler } from "express";
 import { z } from "zod";
 import type { CreateEvent } from "../../app/create-event";
+import type { ListUpcomingEvents } from "../../app/list-upcoming-events";
 import type { UpdateEvent } from "../../app/update-event";
 import { CATEGORIES } from "../../domain/event";
 import { requireAdmin } from "../middleware/require-admin";
@@ -19,8 +20,13 @@ export function eventsRouter(deps: {
   requireAuth: RequestHandler;
   createEvent: CreateEvent;
   updateEvent: UpdateEvent;
+  listUpcomingEvents: ListUpcomingEvents;
 }): Router {
   const router = Router();
+
+  router.get("/", async (_req, res) => {
+    res.status(200).json(await deps.listUpcomingEvents());
+  });
 
   router.post("/", deps.requireAuth, requireAdmin, async (req, res) => {
     const event = createEventBody.parse(req.body);
