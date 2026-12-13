@@ -45,4 +45,18 @@ describe("GET /api/events/search", () => {
     expect(combined.status).toBe(200);
     expect(codesOf(combined.body)).toEqual(["CONCERT-MUM"]);
   });
+
+  it("filters by date range with inclusive bounds", async () => {
+    const app = createApp();
+    await seedEvent({ code: "JAN", startsAt: new Date("2030-01-15T10:00:00.000Z") });
+    await seedEvent({ code: "MAR", startsAt: new Date("2030-03-01T10:00:00.000Z") });
+    await seedEvent({ code: "JUN", startsAt: new Date("2030-06-01T10:00:00.000Z") });
+
+    const response = await request(app)
+      .get("/api/events/search")
+      .query({ from: "2030-01-15T10:00:00.000Z", to: "2030-03-01T10:00:00.000Z" });
+
+    expect(response.status).toBe(200);
+    expect(codesOf(response.body)).toEqual(["JAN", "MAR"]);
+  });
 });
