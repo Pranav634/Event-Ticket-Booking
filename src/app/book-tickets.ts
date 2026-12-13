@@ -10,6 +10,8 @@ export function makeBookTickets(deps: {
   bookings: BookingRepository;
   clock: Clock;
 }): BookTickets {
-  return ({ userId, eventId, tickets }) =>
-    deps.bookings.book({ userId, eventId, tickets, bookedAt: deps.clock.now() });
+  return ({ userId, eventId, tickets }) => {
+    const now = deps.clock.now();
+    return deps.bookings.book({ userId, eventId, tickets, bookedAt: now, now });
+  };
 }
